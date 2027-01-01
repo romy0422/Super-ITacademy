@@ -1,5 +1,5 @@
 'use strict';
-// Parcours pédagogique AIS : thèmes inspirés du projet, plan d'adressage entièrement fictif.
+// Parcours pédagogique AIS : thèmes d'infrastructure, plan d'adressage d'entraînement.
 // Aucun identifiant historique TSIC n'est modifié.
 const AIS_THEMES = [
  ['network','Réseaux, VLAN et VLSM','network'],
