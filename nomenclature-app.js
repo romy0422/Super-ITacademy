@@ -4,7 +4,7 @@ function renderNomenclature(){
  const qrc=WRITING_EXERCISES.filter(x=>x.module===NOM_MODULE&&x.id.startsWith('tsic-qrc-')).length;
  const cases=WRITING_EXERCISES.filter(x=>x.module===NOM_MODULE&&!x.id.startsWith('tsic-qrc-')).length;
  const done=NOM_LESSONS.filter(l=>state.lessons.includes(l.id)).length;
- main.innerHTML=header('Nomenclature TSIC','Préparation Infrastructures et réseaux · Cours techniques et entraînements par thème.',routeLink('tsic','Programme officiel TSIC','btn secondary'))+
+ main.innerHTML=header('Nomenclature TSIC','Préparation Infrastructures et réseaux · Cours techniques et entraînements par thème.',routeLink('tsic','← Parcours guidé','btn secondary'))+
  '<div class="dashboard-stats">'+stat('Cours terminés',done+'/'+NOM_LESSONS.length,'book')+stat('QCM',q,'quiz')+stat('QRC',qrc,'pen')+stat('Mises en situation',cases,'case')+'</div>'+
  '<div class="card training-intro"><div><h2>Choisis un thème, puis un cours</h2><p>Lis une fiche courte, fais le QCM sans aide, rédige une QRC et applique tes connaissances au cas pratique corrigé.</p>'+track(done,NOM_LESSONS.length)+'</div><div class="btn-row">'+routeLink('quiz?topic=nomenclature','QCM nomenclature')+routeLink('qrc?theme=nomenclature','Toutes les QRC','btn secondary')+routeLink('writing?theme=nomenclature','Tous les cas','btn secondary')+'</div></div>'+
  '<div class="tsic-domains">'+NOM_THEMES.map(t=>{

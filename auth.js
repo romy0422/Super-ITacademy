@@ -21,7 +21,7 @@
     ports: new Set(PORTS.map(p => p[0])),
     mistakes: new Set([...QUESTIONS,...AIS_QUESTIONS].map(q => q.id))
   };
-  const allowedTopics = new Set(['all','mistakes',...MODULES.map(m=>m.id),...SKILLS.map(k=>'skill:'+k.id),'ais-all','ais-mistakes',...AIS_THEMES.map(k=>k.id),...AIS_THEMES.map(k=>'skill:'+k.id)]);
+  const allowedTopics = new Set(['all','mistakes',...TSIC_STAGE_TOPICS,...MODULES.map(m=>m.id),...SKILLS.map(k=>'skill:'+k.id),'ais-all','ais-mistakes',...AIS_THEMES.map(k=>k.id),...AIS_THEMES.map(k=>'skill:'+k.id)]);
   const allowedModes = new Set(['quiz','adaptive','timed','written','writing','command','diagram','lesson']);
   const allowedDetails = new Set([...MODULES.flatMap(m=>m.lessons.map(l=>l[0])),...COMMAND_LABS.map(x=>x.id),...DIAGRAM_LABS.map(x=>x.id),...WRITING_EXERCISES.map(x=>x.id),...WRITTEN_EXAMS.map(x=>x.id),...AIS_EXERCISES.map(x=>x.id),...AIS_EXAMS.map(x=>x.id)]);
   function clean(input = {}) {
