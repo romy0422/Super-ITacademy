@@ -14,7 +14,7 @@
     appId: "1:585607965455:web:8383177676fce3f7256c7a"
   };
   const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
-  const actionSettings = { url: 'https://romy0422.github.io/netsec-academie/#account' };
+  const actionSettings = { url: 'https://romy0422.github.io/Super-ITacademy/#account' };
   const keys = ['lessons','ports','mistakes'];
   const allowed = {
     lessons: new Set(MODULES.flatMap(m => m.lessons.map(l => l[0]))),
