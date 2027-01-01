@@ -25,28 +25,9 @@ function quizSummaryHTML(ais){
  return '<div class="card training-intro"><div><h2>Moyenne QCM '+(ais?'AIS':'TSIC')+'</h2><p class="muted">'+included.length+' résultat(s) pris en compte sur '+rows.length+' QCM terminé(s). Chaque note est ramenée sur 20, puis les séries incluses ont le même poids.</p></div><div class="mini-kpi"><strong>'+averageFmt(state,ais)+'</strong><span>moyenne</span></div></div>';
 }
 const AIS_NAV=[
- ['ais','Parcours AIS','shield'],['ais-quiz','QCM AIS','quiz'],['ais-qrc','QRC AIS','pen'],['ais-cases','Mises en situation','case'],['ais-diagnostics','Diagnostics AIS','network'],['ais-jury','Préparation au jury','profile'],['ais-exam','Examens blancs AIS','exam'],['ais-architecture','Architecture d’entraînement','server'],['ais-dhcp','Relais et basculement DHCP','network'],['ais-haproxy','HAProxy et reverse proxy','network'],['ais-progress','Progression AIS','progress']
+ ['ais','Parcours AIS','shield'],['ais-mission','Mission pratique du jour','case'],['ais-flash','Cartes express AIS','cards'],['ais-quiz','QCM AIS','quiz'],['ais-qrc','QRC AIS','pen'],['ais-cases','Mises en situation','case'],['ais-diagnostics','Diagnostics AIS','network'],['ais-jury','Préparation au jury','profile'],['ais-exam','Examens blancs AIS','exam'],['ais-architecture','Architecture d’entraînement','server'],['ais-dhcp','Relais et basculement DHCP','network'],['ais-haproxy','HAProxy et reverse proxy','network'],['ais-progress','Progression AIS','progress']
 ];
-function renderAIS(){
- const rows=quizHistory(state,true);
- const sections=[
- ['ais-quiz','QCM AIS',AIS_QUESTIONS.length+' questions avec correction et mode adaptatif','quiz'],
- ['ais-qrc','Questions à réponse courte',AIS_EXERCISES.filter(e=>e.kind==='qrc').length+' réponses à rédiger','pen'],
- ['ais-cases','Mises en situation',AIS_EXERCISES.filter(e=>e.kind==='case').length+' exercices de diagnostic, intervention et recette','case'],
- ['ais-diagnostics','Diagnostics',AIS_EXERCISES.filter(e=>e.kind==='diagnostic').length+' incidents à analyser','network'],
- ['ais-jury','Préparation au jury',AIS_EXERCISES.filter(e=>e.kind==='jury').length+' questions pour justifier tes choix techniques','profile'],
- ['ais-exam','Examens blancs',AIS_EXAMS.length+' sujets mixtes chronométrés et corrigés','exam'],
- ['ais-architecture','Architecture d’entraînement','Plan d’adressage, serveurs, relais DHCP, DMZ et cloud','server'],
- ['ais-dhcp','Relais et basculement DHCP','Cours, schéma, configuration Windows Server et entraînements','network'],
- ['ais-haproxy','HAProxy et reverse proxy','Cours, répartition de charge, sécurité TLS, haute disponibilité et exercices','network'],
- ['ais-progress','Ma progression AIS','Moyennes, historique, erreurs et compétences','progress']
- ];
- main.innerHTML=header('Parcours AIS','Administrateur d’infrastructures sécurisées · Révisions et exercices pratiques.',routeLink('tsic','Parcours TSIC','btn secondary'))+
- '<div class="dashboard-stats">'+stat('Moyenne QCM AIS',averageFmt(state,true),'quiz')+stat('QCM terminés',rows.length,'book')+stat('Erreurs AIS à revoir',state.mistakes.filter(x=>x.startsWith('ais-q-')).length,'progress')+'</div>'+
- '<div class="card training-intro"><div><h2>Révise les technologies d’infrastructure</h2><p>Entraîne-toi sur les VLAN, OPNsense CARP/pfsync, Windows/Linux, DFS, le relais et le basculement DHCP et HAProxy.</p></div><a class="btn" href="#ais-quiz">Commencer un QCM</a></div>'+
- '<div class="section-title"><h2>Entraînements</h2></div><div class="quick-grid">'+sections.map(([r,t,d,i])=>'<a class="quick" href="#'+r+'">'+icon(i)+'<strong>'+escapeHTML(t)+'</strong><small>'+escapeHTML(d)+'</small></a>').join('')+'</div>'+
- '<div class="section-title"><h2>Compétences AIS</h2></div><div class="training-grid">'+AIS_THEMES.map(k=>'<article class="card exam-choice"><h2>'+escapeHTML(k.name)+'</h2><p>'+AIS_QUESTIONS.filter(q=>q.module===k.id).length+' QCM</p><div class="btn-row">'+routeLink('ais-quiz?topic='+k.id,'Tester','btn')+routeLink('ais-qrc?theme='+k.id,'QRC','btn secondary')+'</div></article>').join('')+'</div>';
-}
+function renderAIS(){renderAISPlayHome();}
 function renderAISArchitecture(){
  const rows=AIS_VLANS.map(([v,label,network,prefix])=>'<tr><td>'+v+'</td><td>'+escapeHTML(label)+'</td><td>'+network+'/'+prefix+'</td><td>'+(2**(32-prefix)-2)+'</td></tr>').join('');
  const hosts=AIS_HOSTS.map(([name,ip,role,v])=>'<tr><td><strong>'+escapeHTML(name)+'</strong></td><td>'+ip+'</td><td>'+v+'</td><td>'+escapeHTML(role)+'</td></tr>').join('');

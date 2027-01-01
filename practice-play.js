@@ -43,8 +43,8 @@ function playDailyStats(st=state,date=dayKey()){
  const xp=correct.size*2+lessons.size*5+writing.size*5+(flash?5:0);
  return {xp,challenge,flash,lessons:lessons.size,correct:correct.size};
 }
-function playDays(st=state,date=dayKey()){
- const days=[...new Set(st.history.filter(r=>!isAISTopic(r.topic)&&Number.isFinite(Date.parse(r.date))).map(r=>dayKey(new Date(r.date))))].sort();
+function playDays(st=state,date=dayKey(),ais=false){
+ const days=[...new Set(st.history.filter(r=>isAISTopic(r.topic)===ais&&Number.isFinite(Date.parse(r.date))).map(r=>dayKey(new Date(r.date))))].sort();
  const number=d=>Math.round(Date.parse(d+'T00:00:00Z')/86400000);
  let longest=0,run=0,last=null;for(const d of days){const x=number(d);run=x===last+1?run+1:1;longest=Math.max(longest,run);last=x;}
  let streak=0;const set=new Set(days.map(number)),now=number(date);let n=set.has(now)?now:now-1;while(set.has(n)){streak++;n--;}
