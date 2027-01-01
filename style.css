@@ -37,3 +37,14 @@ body.dark{--bg:#101b29;--surface:#18283b;--text:#e2edf7;--muted:#a1b0c2;--line:#
 .ais-vlan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));width:100%;gap:8px}
 .ais-writing-list{max-height:420px;overflow:auto}
 @media(max-width:600px){.path-choice{grid-template-columns:1fr}.history-item{align-items:flex-start}.history-result{max-width:45%}.quiz-inclusion{white-space:normal}.path-card h2{font-size:19px}}
+
+/* Access gate: closed from the first paint, only the account screen is shown. */
+body.auth-locked .layout{display:block;min-height:100vh}
+body.auth-locked #sidebar,body.auth-locked #menu,body.auth-locked #overlay,body.auth-locked #account-link{display:none!important}
+body.auth-locked .workspace{min-height:100vh}
+body.auth-locked .topbar{padding-inline:max(24px,calc((100vw - 1060px)/2))}
+body.auth-locked main{max-width:1060px;margin:0 auto;width:100%;padding-top:clamp(28px,6vh,64px)}
+body.auth-locked .auth-grid{align-items:start}
+body.auth-locked .breadcrumb{font-size:19px;font-weight:800;letter-spacing:-.03em;color:var(--text)}
+body.auth-locked footer{text-align:center}
+@media(max-width:760px){body.auth-locked .topbar{padding-inline:16px}body.auth-locked main{padding-top:26px}body.auth-locked .breadcrumb{font-size:17px}}

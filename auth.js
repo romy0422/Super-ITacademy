@@ -84,7 +84,7 @@
   let A, F, auth, db, current = null, session = null, boot = 'loading';
   let mode = 'login', feedback = '', failed = false, busy = false, emailDraft = '';
   let lastIdentity = null, epoch = 0, deleteMode = false;
-  const onAccount = () => (location.hash.slice(1).split('?')[0] === 'account');
+  const onAccount = () => !member() || location.hash.slice(1).split('?')[0] === 'account';
   const keyOf = uid => 'netsec-pending-v1:' + uid;
   const cacheOf = uid => 'netsec-cache-v1:' + uid;
   function readLocal(key, fallback) {
@@ -98,13 +98,13 @@
       return true;
     } catch { return false; }
   }
-  const member = () => Boolean(session && current?.emailVerified && current.uid === session.uid);
+  const member = () => Boolean(boot==='ready' && session && current?.emailVerified && current.uid === session.uid);
   const ref = s => F.doc(db,'progress',s.uid);
   function message(t, error=false) { feedback=t; failed=error; if(onAccount()) render(); }
   function statusInfo() {
     if (boot==='loading') return ['Connexion…','pending'];
     if (boot==='error') return ['Service indisponible','error'];
-    if (!current) return ['Mode visiteur',''];
+    if (!current) return ['Connexion requise','pending'];
     if (!member()) return ['E-mail à vérifier','pending'];
     if (session.error) return ['Synchronisation à reprendre','error'];
     if (session.pending.length || session.writing || !session.loaded) return ['Synchronisation…','pending'];
@@ -253,7 +253,7 @@
     const identity=u?.uid||null;
     const changed=identity!==lastIdentity;
     if(changed) {
-      detach(); B.resetSession(); B.apply(B.getGuest(),false);
+      detach(); B.resetSession(); B.apply({},false);
       lastIdentity=identity; deleteMode=false;
     }
     current=u; boot='ready';
@@ -261,7 +261,7 @@
       try {await A.getIdToken(u, true);} catch {}
       if(step!==epoch) return;
       activate(u);
-    } else if(changed) B.render();
+    } else {detach(); B.resetSession(); B.apply({},false); B.render();}
     status();
     if(onAccount()) render();
   }
@@ -269,15 +269,15 @@
   function showMessage() {
     return feedback?'<p role="status" class="auth-message'+(failed?' fail':'')+'">'+esc(feedback)+'</p>':'';
   }
-  const legal='<p class="auth-legal">Ton adresse e-mail est utilisée pour l’authentification Firebase. Seule ta progression est stockée dans la base liée à ton identifiant. Le mode visiteur reste dans ce navigateur.</p>';
+  const legal='<p class="auth-legal">Ton adresse e-mail est utilisée pour l’authentification Firebase. Seule ta progression est stockée dans la base liée à ton identifiant. L’accès aux contenus nécessite un compte avec une adresse vérifiée.</p>';
   function passInput(id,label,signup=false) {
     return '<label for="'+id+'">'+label+'<div class="password-wrap"><input id="'+id+'" type="password" required '+(signup?'minlength="12" autocomplete="new-password"':'autocomplete="current-password"')+'><button type="button" data-show="'+id+'" aria-label="Afficher le mot de passe">Afficher</button></div></label>';
   }
   function render() {
-    const title=B.header('Mon compte','Connecte-toi pour sauvegarder et retrouver tes révisions.');
+    const title=member()?B.header('Mon compte','Gère ton compte et retrouve tes révisions.'):B.header('Bienvenue sur Super ITacademy','Connecte-toi ou crée un compte pour accéder aux parcours AIS et TSIC.');
     if(boot==='loading') {root.innerHTML=title+'<div class="card auth-card"><p>Chargement du service de connexion…</p></div>';return;}
     if(boot==='error') {
-      root.innerHTML=title+'<div class="card auth-card"><h2>Connexion temporairement indisponible</h2><p>Tu peux continuer à étudier en mode visiteur.</p><div class="btn-row" style="margin-top:15px"><a class="btn" href="#home">Continuer à apprendre</a><button class="btn secondary" id="retry-init">Réessayer</button></div></div>';
+      root.innerHTML=title+'<div class="card auth-card"><h2>Connexion temporairement indisponible</h2><p>La connexion est obligatoire pour accéder aux contenus. Réessaie dans un instant.</p><div class="btn-row" style="margin-top:15px"><button class="btn" id="retry-init">Réessayer</button></div></div>';
       el('retry-init').onclick=()=>location.reload();return;
     }
     if(!current) {
@@ -288,7 +288,7 @@
         '<form id="account-form" class="auth-form"><label for="auth-email">Adresse e-mail<input id="auth-email" type="email" placeholder="exemple@domaine.fr" autocomplete="email" required value="'+esc(emailDraft)+'" maxlength="254"></label>'+
         (reset?'':passInput('auth-password','Mot de passe',signup))+(signup?passInput('auth-confirm','Confirme le mot de passe',true)+'<p class="auth-note">12 caractères minimum. Un lien de vérification te sera envoyé.</p>':'')+
         '<button class="btn" type="submit" '+(busy?'disabled':'')+'>'+(busy?'Patiente…':reset?'Envoyer le lien':signup?'Créer mon compte':'Me connecter')+'</button></form>'+
-        (signup?'': '<button class="btn ghost" id="forgot">'+(reset?'← Retour à la connexion':'Mot de passe oublié ?')+'</button>')+showMessage()+legal+'<a class="btn ghost" href="#home">Continuer sans compte</a></section>'+benefits+'</div>';
+        (signup?'': '<button class="btn ghost" id="forgot">'+(reset?'← Retour à la connexion':'Mot de passe oublié ?')+'</button>')+showMessage()+legal+'</section>'+benefits+'</div>';
       for(const [id,m] of [['tab-login','login'],['tab-signup','signup'],['forgot',reset?'login':'reset']]) if(el(id)) el(id).onclick=()=>{emailDraft=el('auth-email')?.value||'';mode=m;feedback='';failed=false;render();};
       el('account-form').onsubmit=e=>{
         e.preventDefault();
@@ -308,13 +308,13 @@
         });
       };
     } else if(!member()) {
-      root.innerHTML=title+'<div class="auth-grid"><section class="card auth-card"><h2>Vérifie ton adresse e-mail</h2><p class="account-email">Adresse : <strong>'+esc(current.email||'')+'</strong></p><p style="margin:12px 0">Ouvre le lien reçu par e-mail (vérifie aussi les indésirables), puis reviens ici. Tes progrès resteront en mode visiteur tant que ton adresse n’est pas validée.</p><div class="auth-actions"><button class="btn" id="verify" '+(busy?'disabled':'')+'>J’ai vérifié mon e-mail</button><button class="btn secondary" id="resend" '+(busy?'disabled':'')+'>Renvoyer le lien</button><button class="btn secondary" id="logout">Se déconnecter</button></div>'+showMessage()+legal+'</section>'+benefits+'</div>';
+      root.innerHTML=title+'<div class="auth-grid"><section class="card auth-card"><h2>Vérifie ton adresse e-mail</h2><p class="account-email">Adresse : <strong>'+esc(current.email||'')+'</strong></p><p style="margin:12px 0">Ouvre le lien reçu par e-mail (vérifie aussi les indésirables), puis reviens ici. L’accès aux cours sera débloqué dès que ton adresse sera validée.</p><div class="auth-actions"><button class="btn" id="verify" '+(busy?'disabled':'')+'>J’ai vérifié mon e-mail</button><button class="btn secondary" id="resend" '+(busy?'disabled':'')+'>Renvoyer le lien</button><button class="btn secondary" id="logout">Se déconnecter</button></div>'+showMessage()+legal+'</section>'+benefits+'</div>';
       el('verify').onclick=()=>act(async()=>{await A.reload(auth.currentUser);const u=auth.currentUser;if(u?.emailVerified){await A.getIdToken(u,true);await changeUser(u);feedback='Ton adresse est vérifiée. Ton espace est prêt.';}else{feedback='Ton adresse n’est pas encore vérifiée. Ouvre le lien reçu puis réessaie.';failed=true;}});
       el('resend').onclick=()=>act(async()=>{await A.sendEmailVerification(auth.currentUser,actionSettings);feedback='Lien de vérification envoyé. Regarde aussi dans les indésirables.';});
       el('logout').onclick=logout;
     } else {
       const [label,cls]=statusInfo(), g=clean(B.getGuest()), hasGuest=[...keys,'history'].some(k=>g[k].length>0);
-      root.innerHTML=title+'<div class="auth-grid"><section class="card auth-card"><h2>Ton espace personnel</h2><p class="account-email">'+esc(current.email||'')+'</p><p class="account-status"><span class="status-dot '+cls+'" id="sync-dot"></span><strong id="account-sync">'+esc(label)+'</strong></p><p class="auth-note">Adresse e-mail vérifiée. Ta progression est privée et associée à ce compte.</p><div class="auth-actions"><a class="btn" href="#progress">Voir ma progression →</a><button class="btn secondary" id="retry-sync" '+(session.error?'':'hidden')+'>Réessayer la synchronisation</button>'+
+      root.innerHTML=title+'<div class="auth-grid"><section class="card auth-card"><h2>Ton espace personnel</h2><p class="account-email">'+esc(current.email||'')+'</p><p class="account-status"><span class="status-dot '+cls+'" id="sync-dot"></span><strong id="account-sync">'+esc(label)+'</strong></p><p class="auth-note">Adresse e-mail vérifiée. Ta progression est privée et associée à ce compte.</p><div class="auth-actions"><a class="btn" href="#home">Accéder aux parcours →</a><a class="btn secondary" href="#progress">Voir ma progression</a><button class="btn secondary" id="retry-sync" '+(session.error?'':'hidden')+'>Réessayer la synchronisation</button>'+
         (hasGuest?'<button class="btn secondary" id="import-guest">Importer les progrès de ce navigateur</button><p class="auth-note">Ajoute tes progrès effectués sans compte sans écraser ton historique.</p>':'')+
         '<button class="btn secondary" id="reset-password">Modifier mon mot de passe par e-mail</button><button class="btn secondary" id="logout">Se déconnecter</button><button class="btn ghost account-danger" id="delete-account">'+(deleteMode?'Annuler':'Supprimer mon compte')+'</button></div>'+
         (deleteMode?'<form class="auth-form" id="delete-form"><p class="auth-message fail">Cette action efface ton compte et sa progression dans Firebase. Elle est définitive.</p>'+passInput('delete-password','Confirme ton mot de passe')+'<button class="btn secondary account-danger" type="submit">Supprimer définitivement</button></form>':'')+
@@ -352,7 +352,7 @@
   window.addEventListener('online',()=>{if(session){session.offline=false;flush(session);status();}});
   window.addEventListener('offline',()=>{if(session){session.offline=true;status();}});
   status();
-  if(onAccount())render();
+  B.render();
   (async()=>{
     try {
       const [app,authModule,firestore]=await Promise.all([
@@ -361,10 +361,10 @@
       A=authModule; F=firestore;
       const instance=app.initializeApp(firebaseConfig);
       auth=A.getAuth(instance); db=F.getFirestore(instance);
-      A.onAuthStateChanged(auth,changeUser,()=>{boot='error';status();if(onAccount())render();});
+      A.onAuthStateChanged(auth,changeUser,()=>{boot='error';status();B.render();});
     } catch(err) {
       boot='error';console.warn('NetSec Firebase initialization:',err?.code||err?.message);
-      status();if(onAccount())render();
+      status();B.render();
     }
   })();
 })();
