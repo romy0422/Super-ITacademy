@@ -1,5 +1,5 @@
 'use strict';
-// Révision TSIC (IR) d'après la nomenclature fournie : synthèses et exercices originaux.
+// Révision TSIC (IR) : synthèses thématiques et exercices pédagogiques originaux.
 // Les identifiants existants de progression sont conservés.
 const NOM_THEMES=[
  ['fond','Normes et modèles réseau'],['media','Supports et signaux'],['liaison','Ethernet et commutation'],
