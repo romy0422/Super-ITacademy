@@ -40,11 +40,11 @@ function playDailyStats(st=state,date=dayKey()){
  const writing=new Set(today.filter(r=>modeOf(r)==='writing'&&r.detail).map(r=>r.detail));
  const flash=today.some(r=>modeOf(r)==='flash');
  const challenge=quizzes.filter(r=>r.topic===PLAY_DAILY).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date))[0]||null;
- const xp=correct.size*2+lessons.size*5+writing.size*5+(flash?5:0);
+ const xp=xpLevel(st,false,date).today;
  return {xp,challenge,flash,lessons:lessons.size,correct:correct.size};
 }
 function playDays(st=state,date=dayKey(),ais=false){
- const days=[...new Set(st.history.filter(r=>isAISTopic(r.topic)===ais&&Number.isFinite(Date.parse(r.date))).map(r=>dayKey(new Date(r.date))))].sort();
+ const days=[...new Set(st.history.filter(r=>!isXPRow(r)&&isAISTopic(r.topic)===ais&&Number.isFinite(Date.parse(r.date))).map(r=>dayKey(new Date(r.date))))].sort();
  const number=d=>Math.round(Date.parse(d+'T00:00:00Z')/86400000);
  let longest=0,run=0,last=null;for(const d of days){const x=number(d);run=x===last+1?run+1:1;longest=Math.max(longest,run);last=x;}
  let streak=0;const set=new Set(days.map(number)),now=number(date);let n=set.has(now)?now:now-1;while(set.has(n)){streak++;n--;}
@@ -68,6 +68,7 @@ function playFoundationCard(f){
 function renderPlayHome(){
  const d=playDailyStats(), days=playDays(),g=guideTotals(),n=guideNext(),achievements=playAchievements(),earned=achievements.filter(a=>a.earned).length;
  main.innerHTML='<div class="play-welcome"><div><h1>On s’entraîne ?</h1><p>Un peu de réseau, un peu de cyber, à ton rythme.</p></div><div class="play-streak" title="Jours d’activité TSIC consécutifs"><span aria-hidden="true">🔥</span><div><strong>'+days.streak+'</strong><small>jour'+(days.streak===1?'':'s')+' de suite</small></div></div></div>'+
+ xpLevelCard(false)+
  '<section class="play-xp"><div class="play-xp-head"><div><strong>Ton objectif du jour</strong><small>'+(d.xp>=20?'Objectif atteint ! Bravo.':'Chaque petite révision compte.')+'</small></div><strong class="play-xp-value">'+d.xp+' <span>/ 20 XP</span></strong></div>'+track(Math.min(d.xp,20),20)+'<details class="play-xp-help"><summary>Comment gagner des XP ?</summary><p>+2 par bonne réponse QCM différente aujourd’hui, +5 par cours étudié ou exercice écrit différent, +5 pour la première session de cartes express du jour. Les XP ne remplacent pas tes notes au concours.</p></details></section>'+
  '<div class="play-section-head"><h2>Les bases pour commencer</h2></div><div class="play-foundations">'+PLAY_FOUNDATIONS.map(playFoundationCard).join('')+'</div>'+
  '<section class="play-daily"><div class="play-daily-mark" aria-hidden="true">✦</div><div class="play-daily-copy"><span class="play-daily-label">DÉFI DU JOUR</span><h2>'+(d.challenge?'Défi terminé : '+d.challenge.score+'/'+d.challenge.total+' !':'6 questions, 2 domaines')+'</h2><p>3 questions réseau + 3 questions cyber. Une nouvelle série chaque jour.</p><div class="play-daily-meta"><span>≈ 3 min</span><span>Correction immédiate</span></div></div><div class="play-daily-action">'+routeLink(playQuizRoute(PLAY_DAILY),d.challenge?'Rejouer le défi →':'Faire le défi →','btn')+'</div></section>'+

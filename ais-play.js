@@ -47,7 +47,7 @@ function aisPlayStats(st=state,date=dayKey()){
  const flash=today.some(r=>modeOf(r)==='flash');
  const challenge=quizzes.filter(r=>r.topic===AIS_PLAY_DAILY).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date))[0]||null;
  const mission=aisDailyMission(date),missionDone=writing.has(mission.id);
- return {xp:correct.size*2+writing.size*5+exams.size*10+(flash?5:0),challenge,mission,missionDone,flash,correct:correct.size};
+ return {xp:xpLevel(st,true,date).today,challenge,mission,missionDone,flash,correct:correct.size};
 }
 function aisGroupScore(group,st=state){
  const ids=new Set(quizHistory(st,true).flatMap(r=>(r.items||[]).filter(a=>a.correct&&group.themes.includes(questionById.get(a.qid)?.module)).map(a=>a.qid)));
@@ -81,6 +81,7 @@ function renderAISPlayHome(){
  ['ais-quiz','Banque complète de QCM',AIS_QUESTIONS.length+' questions avec choix du thème et du niveau','quiz']
  ];
  main.innerHTML='<div class="play-welcome"><div><h1>Parcours AIS</h1><p>Administrateur d’infrastructures sécurisées · Relève une mission à la fois.</p></div><div class="play-streak" title="Jours d’activité AIS consécutifs"><span aria-hidden="true">🔥</span><div><strong>'+days.streak+'</strong><small>jour'+(days.streak===1?'':'s')+' de suite</small></div></div></div>'+
+ xpLevelCard(true)+
  '<section class="play-xp"><div class="play-xp-head"><div><strong>Ton objectif AIS du jour</strong><small>'+(d.xp>=20?'Objectif atteint ! Bravo.':'Chaque entraînement compte.')+'</small></div><strong class="play-xp-value">'+d.xp+' <span>/ 20 XP</span></strong></div>'+track(Math.min(d.xp,20),20)+'<details class="play-xp-help"><summary>Comment gagner des XP AIS ?</summary><p>+2 par bonne réponse QCM différente aujourd’hui, +5 par exercice écrit différent, +10 par examen blanc différent et +5 pour la première session de cartes express du jour. Tes XP et tes notes AIS sont distincts du TSIC.</p></details></section>'+
  '<div class="ais-score-strip"><span>Moyenne QCM AIS <strong>'+averageFmt(state,true)+'</strong></span>'+routeLink('ais-progress','Mes résultats →','inline-link')+'</div>'+
  '<section class="play-daily ais-daily"><div class="play-daily-mark" aria-hidden="true">✦</div><div class="play-daily-copy"><span class="play-daily-label">DÉFI AIS DU JOUR</span><h2>'+(d.challenge?'Défi terminé : '+d.challenge.score+'/'+d.challenge.total+' !':'6 questions, 3 compétences')+'</h2><p>2 systèmes + 2 réseau/haute disponibilité + 2 sécurité/continuité. Une série différente chaque jour.</p><div class="play-daily-meta"><span>≈ 4 min</span><span>Correction immédiate</span></div></div><div class="play-daily-action">'+routeLink(aisPlayQuizRoute(AIS_PLAY_DAILY),d.challenge?'Rejouer le défi →':'Faire le défi →','btn')+'</div></section>'+

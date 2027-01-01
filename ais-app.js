@@ -38,7 +38,7 @@ function renderAISArchitecture(){
  '<div class="card"><h2>Continuité et reprise</h2><div class="table-wrap"><table><thead><tr><th>Notion</th><th>Rôle</th></tr></thead><tbody>'+[['RPO','Perte maximale de données acceptable en durée'],['RTO','Délai cible maximal de rétablissement du service'],['PCA','Maintien des activités essentielles'],['PCI','Maintien des services informatiques critiques'],['PRA','Organisation de la reprise des activités'],['PRI','Restauration et remise en service du SI']].map(([a,b])=>'<tr><td><strong>'+a+'</strong></td><td>'+b+'</td></tr>').join('')+'</tbody></table></div><div class="btn-row">'+routeLink('ais-quiz?topic=ais-backup','QCM continuité')+routeLink('ais-qrc?theme=ais-backup','QRC continuité','btn secondary')+'</div></div>';
 }
 function renderAISProgress(){
- const all=state.history.filter(r=>isAISTopic(r.topic)), quizzes=quizHistory(state,true), counted=countedQuizHistory(state,true), trend=counted.slice(0,12).reverse();
+ const all=state.history.filter(r=>!isXPRow(r)&&isAISTopic(r.topic)), quizzes=quizHistory(state,true), counted=countedQuizHistory(state,true), trend=counted.slice(0,12).reverse();
  const completed=new Set(all.filter(r=>modeOf(r)==='writing').map(r=>r.detail));
  main.innerHTML=header('Ma progression AIS','Résultats distincts du TSIC. Tu peux inclure ou exclure chaque QCM de ta moyenne sans l’effacer.',routeLink('progress','Progression TSIC','btn secondary'))+
  quizSummaryHTML(true)+'<div class="dashboard-stats">'+stat('Exercices rédigés',completed.size,'pen')+stat('Erreurs à revoir',state.mistakes.filter(x=>x.startsWith('ais-q-')).length,'quiz')+stat('Examens blancs',new Set(all.filter(r=>modeOf(r)==='written').map(r=>r.detail)).size+'/'+AIS_EXAMS.length,'book')+'</div>'+

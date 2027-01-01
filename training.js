@@ -21,7 +21,7 @@ const resultClass=n=>n>=80?'correct-text':n>=55?'':'wrong-text';
 function addActivity(mode,topic,score,total,extra={},commit=true){
  const row={id:newId(),score,total,topic,date:new Date().toISOString(),mode,...extra};
  // Never mutate the array shared with the last cloud snapshot.
- state.history=[row,...state.history].slice(0,100);
+ state.history=xpHistory([row,...state.history]);
  if(commit)save();
  return row;
 }
@@ -175,6 +175,7 @@ function finishQuiz(expired=false){
  if(!quiz||quiz.finished)return;clearInterval(quizTimer);quiz.finished=true;quiz.expired=expired;
  const score=quiz.items.filter((q,i)=>quiz.answers[i]===q.answer).length, items=quiz.items.map((q,i)=>({qid:q.id,correct:quiz.answers[i]===q.answer}));
  for(const a of items){state.mistakes=state.mistakes.filter(x=>x!==a.qid);if(!a.correct)state.mistakes.push(a.qid)}
+ quiz.xpBefore=xpLevel(state,quiz.ais);
  quiz.resultId=addActivity(quiz.mode==='adaptive'?'adaptive':quiz.mode==='timed'?'timed':'quiz',quiz.category,score,items.length,{items,seconds:Math.min(10800,Math.floor((Date.now()-quiz.start)/1000))}).id;
  if(activeRoute()===(quiz.ais?'ais-quiz':'quiz')){renderResults();window.scrollTo(0,0)}
 }
@@ -185,7 +186,7 @@ function renderResults(){
  const guidedBack=play?(quiz.ais?'ais':'home'):!quiz.ais?(matching?tsicStageRoute(matching):'tsic'):null;
  const wrong=quiz.items.map((q,i)=>[q,quiz.answers[i]]).filter(([q,a])=>q.answer!==a),score=quiz.items.length-wrong.length,total=quiz.items.length,skillGroups=new Map();
  quiz.items.forEach((q,i)=>{const a=skillGroups.get(q.skill)||{score:0,total:0};a.total++;a.score+=Number(quiz.answers[i]===q.answer);skillGroups.set(q.skill,a)});
- main.innerHTML='<div class="quiz-shell '+(play?'play-quiz-shell':'')+'"><div class="card results-center"><div class="eyebrow">'+(play?escapeHTML(topicLabel(quiz.category))+' · Mission terminée':quiz.expired?'Temps écoulé':'QCM terminé')+'</div><div class="result-score">'+noteFmt(score,total)+'</div><h2>'+(score===total?'Excellent, tout est juste !':score/total>=.75?'Très bon travail !':'Continue à t’entraîner !')+'</h2><p class="muted">'+score+'/'+total+' réponses correctes · '+pct(score,total)+'% · '+wrong.length+' erreur(s)</p><div id="quiz-average"></div><div class="btn-row centered">'+(guidedBack?routeLink(guidedBack,play?'Retour aux missions →':'Poursuivre mon parcours →'):'')+'<button class="btn '+(guidedBack?'secondary':'')+'" id="new-quiz">'+(play?'Rejouer':'Nouveau QCM')+'</button><button class="btn secondary" id="retry" '+(!wrong.length?'disabled':'')+'>Rejouer les erreurs</button><a class="btn secondary" href="#'+(quiz.ais?'ais-progress':'progress')+'">Ma progression</a></div></div>'+
+ main.innerHTML='<div class="quiz-shell '+(play?'play-quiz-shell':'')+'"><div class="card results-center"><div class="eyebrow">'+(play?escapeHTML(topicLabel(quiz.category))+' · Mission terminée':quiz.expired?'Temps écoulé':'QCM terminé')+'</div><div class="result-score">'+noteFmt(score,total)+'</div><h2>'+(score===total?'Excellent, tout est juste !':score/total>=.75?'Très bon travail !':'Continue à t’entraîner !')+'</h2><p class="muted">'+score+'/'+total+' réponses correctes · '+pct(score,total)+'% · '+wrong.length+' erreur(s)</p>'+xpQuizResult(quiz.xpBefore,quiz.ais)+'<div id="quiz-average"></div><div class="btn-row centered">'+(guidedBack?routeLink(guidedBack,play?'Retour aux missions →':'Poursuivre mon parcours →'):'')+'<button class="btn '+(guidedBack?'secondary':'')+'" id="new-quiz">'+(play?'Rejouer':'Nouveau QCM')+'</button><button class="btn secondary" id="retry" '+(!wrong.length?'disabled':'')+'>Rejouer les erreurs</button><a class="btn secondary" href="#'+(quiz.ais?'ais-progress':'progress')+'">Ma progression</a></div></div>'+
  '<div class="card"><h2>Résultats par compétence sur cette série</h2><div class="skill-stack">'+[...skillGroups].map(([id,k])=>'<div class="skill-line"><div><strong>'+escapeHTML(skillById.get(id)?.name||id)+'</strong><small>'+k.score+'/'+k.total+'</small></div>'+track(k.score,k.total)+'</div>').join('')+'</div></div>'+
  '<div class="card"><div class="quiz-head"><h2>Correction détaillée</h2><label><input id="only-errors" type="checkbox" checked> Erreurs uniquement</label></div><div id="correction-list"></div></div></div>';
  const draw=()=>{$('#correction-list').innerHTML=quiz.items.map((q,i)=>({q,i,ok:quiz.answers[i]===q.answer})).filter(x=>!$('#only-errors').checked||!x.ok).map(({q,i,ok})=>'<div class="result-item"><strong class="'+(ok?'correct-text':'wrong-text')+'">'+(i+1)+'. '+(ok?'✓':'✗')+' '+escapeHTML(q.prompt)+'</strong>'+(!ok?'<p>Ta réponse : '+escapeHTML(quiz.answers[i]??'Sans réponse')+'</p>':'')+'<p><strong>Bonne réponse :</strong> '+escapeHTML(q.answer)+'</p><small>'+escapeHTML(q.why)+'</small><div>'+(q.lesson?'<a class="inline-link" href="#lesson/'+q.lesson+'">Revoir le cours</a>':'<a class="inline-link" href="#ais-architecture">Consulter le schéma AIS</a>')+'</div></div>').join('')||'<p class="empty">Aucune erreur !</p>'};

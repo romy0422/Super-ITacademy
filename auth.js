@@ -24,13 +24,15 @@
   const allowedTopics = new Set(['all','mistakes',...TSIC_STAGE_TOPICS,...PLAY_TOPICS,...AIS_PLAY_TOPICS,...MODULES.map(m=>m.id),...SKILLS.map(k=>'skill:'+k.id),'ais-all','ais-mistakes',...AIS_THEMES.map(k=>k.id),...AIS_THEMES.map(k=>'skill:'+k.id)]);
   const allowedModes = new Set(['quiz','adaptive','timed','written','writing','command','diagram','lesson','flash']);
   const allowedDetails = new Set([...MODULES.flatMap(m=>m.lessons.map(l=>l[0])),...COMMAND_LABS.map(x=>x.id),...DIAGRAM_LABS.map(x=>x.id),...WRITING_EXERCISES.map(x=>x.id),...WRITTEN_EXAMS.map(x=>x.id),...AIS_EXERCISES.map(x=>x.id),...AIS_EXAMS.map(x=>x.id)]);
-  function clean(input = {}) {
+  function clean(input = {},preserved=[]) {
     const out = {};
     for (const k of keys) out[k] = Array.isArray(input?.[k])
       ? [...new Set(input[k].filter(v => allowed[k].has(v)))] : [];
     const rows = Array.isArray(input?.history) ? input.history : [];
     const history = new Map();
+    const xpRows=[];
     for (const r of rows) {
+      if(isXPRow(r)){xpRows.push({...r,xpDays:xpCleanDays(r.xpDays)});continue;}
       if (!r || !Number.isInteger(r.score) || !Number.isInteger(r.total) ||
         r.total < 1 || r.total > 50 || r.score < 0 || r.score > r.total ||
         typeof r.date !== 'string' || !Number.isFinite(Date.parse(r.date)) ||
@@ -39,6 +41,7 @@
       const id = typeof r.id === 'string' && r.id.length <= 160 && r.id.length
         ? r.id : 'legacy:' + date + ':' + r.score + ':' + r.total + ':' + r.topic;
       const row={id, score:r.score, total:r.total, topic:r.topic, date};
+      if(r.xpArchive&&typeof r.xpArchive==='object')row.xpArchive={tsic:xpCleanDays(r.xpArchive.tsic),ais:xpCleanDays(r.xpArchive.ais)};
       if(typeof r.included==='boolean')row.included=r.included;
       // Optional fields are backwards compatible; no Firestore schema change needed.
       if(allowedModes.has(r.mode))row.mode=r.mode;
@@ -51,7 +54,7 @@
       }
       history.set(id,row);
     }
-    out.history = [...history.values()].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,100);
+    out.history = xpHistory([...history.values(),...xpRows],preserved);
     return out;
   }
   function delta(before, after) {
@@ -69,6 +72,7 @@
     let v = clean(base);
     for (const d of batch) {
       if (d.reset === true) v = clean();
+      const previousHistory=v.history;
       for (const k of [...keys,'history']) {
         const part = d[k]; if (!part || !Array.isArray(part.add) || !Array.isArray(part.remove)) continue;
         const rowKey = x => k==='history' ? x?.id : x;
@@ -77,7 +81,7 @@
         for (const x of part.add) m.set(rowKey(x), x);
         v[k] = [...m.values()];
       }
-      v = clean(v);
+      v = clean(v,previousHistory);
     }
     return v;
   }
