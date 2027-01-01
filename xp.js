@@ -83,7 +83,7 @@ function xpLevel(st=state,ais=false,date=dayKey()){
 }
 function xpLevelCard(ais=false,st=state){
  const v=xpLevel(st,ais);
- return '<section class="xp-level-card"><div class="xp-level-top"><div class="xp-level-emblem" aria-hidden="true">★</div><div class="xp-level-main"><span class="xp-level-track-name">PROGRESSION '+(ais?'AIS':'TSIC')+'</span><h2>Niveau '+v.level+'</h2><small>'+v.total.toLocaleString('fr-FR')+' XP cumulés</small></div><div class="xp-level-next"><strong>'+v.within+' / '+v.required+' XP</strong><small>Vers le niveau '+(v.level+1)+'</small></div></div>'+track(v.within,v.required)+'<p class="xp-level-message">'+(v.within===0&&v.total>0?'🎉 Niveau '+v.level+' débloqué ! ': '')+'Encore '+v.next+' XP pour monter au niveau '+(v.level+1)+'. Le seuil augmente de 10 XP par niveau. Tes XP restent cumulés.</p></section>';
+ return '<section class="xp-level-card"><div class="xp-level-top"><div class="xp-level-emblem" aria-hidden="true">★</div><div class="xp-level-main"><span class="xp-level-track-name">PROGRESSION '+(ais?'AIS':'TSIC')+'</span><h2>Niveau '+v.level+'</h2><small>'+v.total.toLocaleString('fr-FR')+' XP</small></div><div class="xp-level-next"><strong>'+v.within+' / '+v.required+' XP</strong><small>Vers le niveau '+(v.level+1)+'</small></div></div>'+track(v.within,v.required)+'<p class="xp-level-message">'+(v.within===0&&v.total>0?'🎉 Niveau '+v.level+' débloqué ! ': '')+'Encore '+v.next+' XP pour monter au niveau '+(v.level+1)+'.</p></section>';
 }
 function xpQuizResult(before,ais=false){
  if(!before)return '';
