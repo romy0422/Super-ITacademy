@@ -17,3 +17,23 @@ body.dark{--bg:#101b29;--surface:#18283b;--text:#e2edf7;--muted:#a1b0c2;--line:#
 @media(max-width:1000px){.stats-four{grid-template-columns:repeat(2,minmax(0,1fr))}.annals-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.method-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.training-grid,.annals-grid{grid-template-columns:1fr;gap:11px}.training-intro{align-items:flex-start}.mini-kpi{min-width:74px;padding:9px}.training-intro .btn-row{flex-direction:column;align-items:stretch}.lab-list{grid-template-columns:1fr}.exam-timing{grid-template-columns:1fr;gap:7px}.exam-timing span{display:flex;align-items:center;gap:10px;padding:9px}.exam-timing strong{font-size:18px;min-width:65px}.exam-hero{padding:18px}.exam-hero h2{font-size:23px}.terminal-input{flex-wrap:wrap;gap:6px}.terminal-input input{flex:1 1 50%;min-width:90px}.terminal-input .btn{flex:1}.topology{flex-direction:column;gap:0;padding:14px}.topology-node{width:100%;min-height:64px;flex-direction:row;justify-content:start;padding:9px;gap:10px}.topology-node small{margin-left:auto}.topology-wire{height:23px;width:2px;max-width:2px;min-width:2px;flex:none}.topology-wire:after{right:-3px;top:auto;bottom:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid #87a9ac;border-bottom:0}.week-row{grid-template-columns:86px 1fr;gap:7px;padding:11px 5px}.week-row .muted{grid-column:2}.skill-meta{align-items:flex-start;gap:6px}.skill-meta small,.skill-meta a{font-size:11px}.method-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.exam-clock{font-size:16px}.quiz-footer{flex-wrap:wrap}.question-grid{gap:5px}.question-jump{min-width:30px;height:30px;padding:3px 6px}.stats-four .stat{align-items:flex-start;flex-direction:row}.stats-four .stat-icon{display:none}.trend-col{min-width:24px}.trend-col small{font-size:9px}.rubric-list label{font-size:12px}.quiz-head{flex-wrap:wrap}}
 .tsic-domains{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.tsic-domain{margin:0;min-width:0}.tsic-domain h2{font-size:18px}.tsic-domain .track{margin:14px 0}.tsic-lesson-links{display:grid;gap:6px}.tsic-lesson-links>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.tsic-lesson-links>div:last-child{border-bottom:0}.tsic-lesson-links a:first-child{color:var(--primary);font-weight:600;overflow-wrap:anywhere}.tsic-lesson-links .btn{min-height:36px;padding:5px 12px;flex-shrink:0}.tsic-domains+.card{margin-top:16px}.exam-mcq{border:0;border-bottom:1px solid var(--line);min-inline-size:0;margin:13px 0 0}.exam-mcq legend{padding:10px 0 5px;line-height:1.55}.exam-radio{display:flex!important;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:10px;margin:6px 0;cursor:pointer}.exam-radio input{min-height:0;accent-color:var(--primary);flex-shrink:0}.exam-radio:has(input:checked){background:var(--tint);border-color:var(--primary)}@media(max-width:760px){.tsic-domains{grid-template-columns:1fr}}
+
+
+/* Super ITacademy : parcours et résultats indépendants */
+.super-brand{font-size:23px;letter-spacing:-.7px}.super-brand small{font-size:15px!important;letter-spacing:0!important;text-transform:none!important;margin-top:3px}
+.brand-mark{font-size:15px!important;letter-spacing:-.6px}
+.path-choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0}
+.path-card{color:inherit;text-decoration:none;display:flex;flex-direction:column;gap:12px;border:1px solid var(--line);transition:transform .15s,box-shadow .15s}
+.path-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px #0001}
+.path-card strong{color:var(--primary);margin-top:auto}
+.path-card h2{margin:0;font-size:20px}.path-card p{color:var(--muted);margin:0}
+.history-result{display:flex;align-items:flex-end;flex-direction:column;gap:7px;flex-shrink:0}
+.quiz-inclusion{font-size:13px!important;min-height:36px;padding:7px 10px!important}
+#quiz-average{margin:12px 0}#quiz-average p{margin:0 0 9px}
+.ais-topology{display:flex;flex-direction:column;align-items:center;gap:6px;margin:20px 0}
+.ais-node{background:var(--surface,transparent);border:1px solid var(--line);border-radius:8px;padding:12px;text-align:center;line-height:1.55}
+.ais-node small{display:block;color:var(--muted)}
+.ais-connector{font-size:22px;color:var(--primary)}
+.ais-vlan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));width:100%;gap:8px}
+.ais-writing-list{max-height:420px;overflow:auto}
+@media(max-width:600px){.path-choice{grid-template-columns:1fr}.history-item{align-items:flex-start}.history-result{max-width:45%}.quiz-inclusion{white-space:normal}.path-card h2{font-size:19px}}

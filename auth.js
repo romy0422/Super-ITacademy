@@ -19,11 +19,11 @@
   const allowed = {
     lessons: new Set(MODULES.flatMap(m => m.lessons.map(l => l[0]))),
     ports: new Set(PORTS.map(p => p[0])),
-    mistakes: new Set(QUESTIONS.map(q => q.id))
+    mistakes: new Set([...QUESTIONS,...AIS_QUESTIONS].map(q => q.id))
   };
-  const allowedTopics = new Set(['all','mistakes',...MODULES.map(m=>m.id),...SKILLS.map(k=>'skill:'+k.id)]);
+  const allowedTopics = new Set(['all','mistakes',...MODULES.map(m=>m.id),...SKILLS.map(k=>'skill:'+k.id),'ais-all','ais-mistakes',...AIS_THEMES.map(k=>k.id),...AIS_THEMES.map(k=>'skill:'+k.id)]);
   const allowedModes = new Set(['quiz','adaptive','timed','written','writing','command','diagram','lesson']);
-  const allowedDetails = new Set([...MODULES.flatMap(m=>m.lessons.map(l=>l[0])),...COMMAND_LABS.map(x=>x.id),...DIAGRAM_LABS.map(x=>x.id),...WRITING_EXERCISES.map(x=>x.id),...WRITTEN_EXAMS.map(x=>x.id)]);
+  const allowedDetails = new Set([...MODULES.flatMap(m=>m.lessons.map(l=>l[0])),...COMMAND_LABS.map(x=>x.id),...DIAGRAM_LABS.map(x=>x.id),...WRITING_EXERCISES.map(x=>x.id),...WRITTEN_EXAMS.map(x=>x.id),...AIS_EXERCISES.map(x=>x.id),...AIS_EXAMS.map(x=>x.id)]);
   function clean(input = {}) {
     const out = {};
     for (const k of keys) out[k] = Array.isArray(input?.[k])
@@ -39,6 +39,7 @@
       const id = typeof r.id === 'string' && r.id.length <= 160 && r.id.length
         ? r.id : 'legacy:' + date + ':' + r.score + ':' + r.total + ':' + r.topic;
       const row={id, score:r.score, total:r.total, topic:r.topic, date};
+      if(typeof r.included==='boolean')row.included=r.included;
       // Optional fields are backwards compatible; no Firestore schema change needed.
       if(allowedModes.has(r.mode))row.mode=r.mode;
       if(allowedDetails.has(r.detail))row.detail=r.detail;
@@ -57,8 +58,8 @@
     const d = {};
     for (const k of [...keys,'history']) {
       const rowKey = v => k==='history' ? v.id : v;
-      const old = new Set(before[k].map(rowKey)), next = new Set(after[k].map(rowKey));
-      const add = after[k].filter(v=>!old.has(rowKey(v)));
+      const old = new Map(before[k].map(v=>[rowKey(v),v])), next = new Set(after[k].map(rowKey));
+      const add = after[k].filter(v=>!old.has(rowKey(v))||(k==='history'&&JSON.stringify(old.get(rowKey(v)))!==JSON.stringify(v)));
       const remove = before[k].filter(v=>!next.has(rowKey(v))).map(rowKey);
       if (add.length || remove.length) d[k] = {add,remove};
     }
@@ -367,3 +368,4 @@
     }
   })();
 })();
+
