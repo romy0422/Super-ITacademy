@@ -16,7 +16,8 @@ const noteFmt=(score,total)=>note20(score,total).toLocaleString('fr-FR',{maximum
 const resultClass=n=>n>=80?'correct-text':n>=55?'':'wrong-text';
 function addActivity(mode,topic,score,total,extra={},commit=true){
  const row={id:newId(),score,total,topic,date:new Date().toISOString(),mode,...extra};
- state.history.unshift(row);state.history=state.history.slice(0,100);
+ // Never mutate the array shared with the last cloud snapshot.
+ state.history=[row,...state.history].slice(0,100);
  if(commit)save();
  return row;
 }
