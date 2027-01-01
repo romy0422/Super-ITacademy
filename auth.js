@@ -122,7 +122,8 @@
   function publishView(s, refresh=true) {
     if(session!==s) return;
     s.view=applyDeltas(s.remote,s.pending);
-    B.apply(s.view,refresh);
+    // Isolate the mutable UI state from the reference used to detect changes.
+    B.apply(clean(s.view),refresh);
     status();
   }
   function detach() {
@@ -165,7 +166,8 @@
   function save(progress) {
     const s=session;
     if(!member() || s.deleting) return;
-    const after=clean(progress), d=delta(s.view,after);
+    // Compare with the confirmed snapshot plus queued changes, never an aliased UI array.
+    const after=clean(progress), before=applyDeltas(s.remote,s.pending), d=delta(before,after);
     if(!Object.keys(d).length) return;
     s.pending.push(d); s.view=after;
     if(!persist(s)) s.error='local-storage';
