@@ -1,7 +1,14 @@
 'use strict';
 // The account keeps a compact XP ledger on its newest activity, preserving all 100 activity slots.
 // A reward is earned once per day per question/course/exercise, independently of grades.
-const XP_PER_LEVEL=20;
+const XP_FIRST_LEVEL=20;
+const XP_LEVEL_STEP=10;
+// Each successive level requires 10 more XP than the previous one.
+function xpLevelForTotal(total){
+ let level=1,within=total,required=XP_FIRST_LEVEL;
+ while(within>=required){within-=required;level++;required+=XP_LEVEL_STEP;}
+ return {level,within,required,next:required-within};
+}
 const XP_IDS=['tsic-xp-checkpoint','ais-xp-checkpoint'];
 const isXPRow=r=>r?.mode==='xp'&&XP_IDS.includes(r.id)&&r.topic===r.id;
 const xpWeight=k=>k==='flash'?5:k.startsWith('q:')?2:k.startsWith('e:')?10:5;
@@ -72,14 +79,14 @@ function xpHistory(rows,preserved=[]){
 function xpLevel(st=state,ais=false,date=dayKey()){
  const ledger=xpLedger(st.history,ais),today=ledger[date]?.points||0;
  const total=Object.values(ledger).reduce((n,d)=>n+d.points,0);
- return {total,today,level:1+Math.floor(total/XP_PER_LEVEL),within:total%XP_PER_LEVEL,next:XP_PER_LEVEL-total%XP_PER_LEVEL};
+ return {total,today,...xpLevelForTotal(total)};
 }
 function xpLevelCard(ais=false,st=state){
  const v=xpLevel(st,ais);
- return '<section class="xp-level-card"><div class="xp-level-top"><div class="xp-level-emblem" aria-hidden="true">★</div><div class="xp-level-main"><span class="xp-level-track-name">PROGRESSION '+(ais?'AIS':'TSIC')+'</span><h2>Niveau '+v.level+'</h2><small>'+v.total.toLocaleString('fr-FR')+' XP cumulés</small></div><div class="xp-level-next"><strong>'+v.within+' / '+XP_PER_LEVEL+' XP</strong><small>Vers le niveau '+(v.level+1)+'</small></div></div>'+track(v.within,XP_PER_LEVEL)+'<p class="xp-level-message">'+(v.within===0&&v.total>0?'🎉 Niveau '+v.level+' débloqué ! ': '')+'Encore '+v.next+' XP pour monter au niveau '+(v.level+1)+'. Les XP sont conservés chaque jour.</p></section>';
+ return '<section class="xp-level-card"><div class="xp-level-top"><div class="xp-level-emblem" aria-hidden="true">★</div><div class="xp-level-main"><span class="xp-level-track-name">PROGRESSION '+(ais?'AIS':'TSIC')+'</span><h2>Niveau '+v.level+'</h2><small>'+v.total.toLocaleString('fr-FR')+' XP cumulés</small></div><div class="xp-level-next"><strong>'+v.within+' / '+v.required+' XP</strong><small>Vers le niveau '+(v.level+1)+'</small></div></div>'+track(v.within,v.required)+'<p class="xp-level-message">'+(v.within===0&&v.total>0?'🎉 Niveau '+v.level+' débloqué ! ': '')+'Encore '+v.next+' XP pour monter au niveau '+(v.level+1)+'. Le seuil augmente de 10 XP par niveau. Tes XP restent cumulés.</p></section>';
 }
 function xpQuizResult(before,ais=false){
  if(!before)return '';
  const after=xpLevel(state,ais),gain=Math.max(0,after.total-before.total),leveled=after.level>before.level;
- return '<div class="xp-result'+(leveled?' xp-result-up':'')+'" role="status"><strong>'+(leveled?'🎉 Niveau '+after.level+' débloqué !':gain?'+'+gain+' XP gagnés':'Niveau '+after.level)+'</strong><span>'+(leveled?'+'+gain+' XP · ':'')+after.within+' / '+XP_PER_LEVEL+' XP vers le niveau '+(after.level+1)+'</span>'+track(after.within,XP_PER_LEVEL)+'</div>';
+ return '<div class="xp-result'+(leveled?' xp-result-up':'')+'" role="status"><strong>'+(leveled?'🎉 Niveau '+after.level+' débloqué !':gain?'+'+gain+' XP gagnés':'Niveau '+after.level)+'</strong><span>'+(leveled?'+'+gain+' XP · ':'')+after.within+' / '+after.required+' XP vers le niveau '+(after.level+1)+'</span>'+track(after.within,after.required)+'</div>';
 }
