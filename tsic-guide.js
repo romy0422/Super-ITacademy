@@ -2,12 +2,12 @@
 // Parcours pédagogique TSIC IR : ordre de révision conseillé, distinct du sommaire officiel.
 // Les cours et exercices existants sont référencés par leurs identifiants : aucun résultat n'est réinitialisé.
 const TSIC_STAGES = [
- {id:'bases',title:'Comprendre les réseaux',desc:'Modèles OSI et TCP/IP, adressage, sous-réseaux et ports.',goal:'Savoir expliquer comment un paquet circule et calculer un sous-réseau sans aide.',core:'osi ipv4 ipv6 transport',extra:'normes protocoles osi ipv4 headers4 headers6 ndp tcpudp',qrc:[1,2,3,4],cases:[]},
+ {id:'bases',title:'Bases réseau et cybersécurité',desc:'Commence avec OSI, IP et ports, mais aussi les principes de sécurité, les risques et le filtrage.',goal:'Savoir expliquer comment circulent les paquets et pourquoi les données et les systèmes doivent être protégés.',core:'osi principles ipv4 vuln transport firewall ipv6',extra:'normes protocoles osi ipv4 headers4 headers6 ndp tcpudp risk',qrc:[1,2,3,4,13],cases:[]},
  {id:'physique',title:'Matériel, câblage et Wi-Fi',desc:'Composants, équipements, signaux, supports, normes et radio.',goal:'Choisir le bon matériel et le bon support, puis justifier une recette de câblage.',core:'hardware ir-lesson-peripheriques ir-lesson-equipements signal ir-lesson-supports-signal cabling wiring ir-lesson-cablage-normes wifi radio',extra:'electricite cuivre fibre multiplexage radio wlc security topologies',qrc:[21,22,23,24,25],cases:[]},
  {id:'interconnexion',title:'VLAN, routage et WAN',desc:'Commutation, segmentation, routage, VPN et administration des équipements.',goal:'Savoir proposer une interconnexion entre sites avec segmentation et filtrage adaptés.',core:'vlan routing ir-lesson-administration wan ir-lesson-liaisons-specialisees',extra:'ethernet switching vlan stp l2security routes igp ospf bgp bgppolicy campus fhrp lacp ppp tunnels vpn',qrc:[5,6,7,8,9,26],cases:['write-architecture']},
  {id:'services',title:'Services et administration systèmes',desc:'DNS, DHCP, annuaire, protocoles, Linux et automatisation.',goal:'Savoir configurer et diagnostiquer les services essentiels et identifier leurs ports.',core:'dnsdhcp ad services mail remote linux scripts',extra:'dns dhcp ldap aaa linux automation',qrc:[10,11,32],cases:[]},
  {id:'continuite',title:'Infrastructure et continuité',desc:'Virtualisation, stockage, cloud, sauvegardes, RAID, RPO/RTO et plans de continuité.',goal:'Justifier une stratégie de sauvegarde et de reprise en fonction des besoins métier.',core:'virtual storage cloudpower backup',extra:'stockage',qrc:[15,16,17,18,19,20],cases:['write-backup']},
- {id:'securite',title:'Sécuriser le système d’information',desc:'Risques, authentification, chiffrement, pare-feu, antivirus et réponse aux incidents.',goal:'Proposer des protections proportionnées, explicables et vérifiables.',core:'principles crypto ir-lesson-confiance firewall vuln ir-lesson-antimalware monitor governance incident',extra:'acl risk',qrc:[12,13,14],cases:['write-security']},
+ {id:'securite',title:'Sécuriser le système d’information',desc:'Risques, authentification, chiffrement, pare-feu, antivirus et réponse aux incidents.',goal:'Proposer des protections proportionnées, explicables et vérifiables.',core:'crypto ir-lesson-confiance ir-lesson-antimalware monitor governance incident',extra:'acl',qrc:[12,14],cases:['write-security']},
  {id:'voip',title:'Voix, vidéo IP et supervision',desc:'SIP/RTP, QoS, caméras, SNMP, journaux et mesures.',goal:'Dimensionner un service et interpréter les indicateurs de qualité et les alertes.',core:'qos telephony video observability',extra:'sip qos monitor',qrc:[27,28,29,30,31],cases:[]},
  {id:'exploitation',title:'Diagnostic et exploitation',desc:'Recherche de pannes, support, plans techniques, recette et compte rendu.',goal:'Résoudre un dossier technique en justifiant les tests, les corrections et la validation.',core:'diagnostic support ir-lesson-plans deployment',extra:'cisco',qrc:[33],cases:['write-incident']}
 ].map((s,i)=>({...s,number:i+1,topic:'tsic-stage-'+s.id,core:s.core.split(' '),extra:s.extra.split(' ').map(id=>'nom-lesson-'+id)}));
@@ -46,7 +46,7 @@ function stageNext(s,st=state){
  return {stage:s,kind:'Révision',title:'Révise '+s.title.toLowerCase(),desc:'Approfondis les notions et entraîne-toi jusqu’à pouvoir expliquer tes réponses.',route:tsicStageQuiz(s),cta:'Réviser le thème'};
 }
 function guideNext(st=state){
- if(!quizHistory(st).length&&!st.lessons.some(id=>STAGE_LESSON_MAP.has(id)))return {kind:'Point de départ',title:'Évalue ton niveau en 20 questions',desc:'Un test équilibré sur les huit thèmes, sans temps imposé. Tu pourras ensuite cibler tes révisions.',route:'quiz?topic='+TSIC_DIAGNOSTIC_TOPIC+'&count=20&mode=exam&start=1',cta:'Faire le test de départ',stage:null};
+ if(!quizHistory(st).length&&!st.lessons.some(id=>STAGE_LESSON_MAP.has(id)))return {kind:'Point de départ',title:'Commence par le réseau et la cybersécurité',desc:'Les deux matières sont travaillées dès le premier thème. Tu peux aussi faire le défi du jour pour évaluer tes connaissances.',route:tsicStageRoute(TSIC_STAGES[0]),cta:'Commencer les bases',stage:null};
  const s=TSIC_STAGES.find(s=>{const p=stageProgress(s,st);return !p.covered||!p.practiced});
  if(s)return stageNext(s,st);
  return {kind:'En conditions de concours',title:'Entraîne-toi sur un sujet blanc',desc:'Travaille les questions techniques et l’étude de cas dans les conditions de l’écrit de 3 heures.',route:'exam',cta:'Choisir un concours blanc',stage:null};
@@ -65,14 +65,7 @@ function guideTotals(){
  const core=TSIC_STAGES.flatMap(s=>s.core),done=core.filter(id=>state.lessons.includes(id)).length;
  return {done,total:core.length,exams:state.history.filter(r=>modeOf(r)==='written'&&!isAISTopic(r.topic)).length};
 }
-function renderGuideHome(){
- const n=guideNext(),g=guideTotals();
- main.innerHTML='<section class="guide-home-heading"><h1>Que veux-tu préparer ?</h1><p>Choisis ton objectif et retrouve tes révisions là où tu en es.</p></section>'+
- '<div class="guide-home-grid"><article class="card guide-home-primary"><div class="guide-path-icon">'+icon('network')+'</div><div><h2>Concours TSIC</h2><p class="muted">Option Infrastructures et réseaux · Préparation à l’écrit</p></div><div class="guide-home-progress"><span>'+g.done+'/'+g.total+' cours essentiels terminés</span><strong>'+pct(g.done,g.total)+'%</strong></div>'+track(g.done,g.total)+routeLink('tsic','Ouvrir mon parcours TSIC →','btn')+'</article>'+
- '<article class="card guide-home-secondary"><div class="guide-path-icon ais">'+icon('shield')+'</div><div><h2>Titre professionnel AIS</h2><p class="muted">Administrateur d’infrastructures sécurisées</p></div><p>Révise les compétences, les architectures, les mises en situation et le jury.</p>'+routeLink('ais','Ouvrir mon parcours AIS →','btn secondary')+'</article></div>'+
- '<div class="guide-section-head"><h2>Ta prochaine étape TSIC</h2>'+routeLink('plan','Mon planning','inline-link')+'</div>'+guideAction(n,'home-next')+
- '<div class="guide-stat-grid">'+stat('Moyenne QCM TSIC',averageFmt(),'quiz')+stat('Moyenne QCM AIS',averageFmt(state,true),'quiz')+stat('Concours blancs réalisés',g.exams,'exam')+'</div><div class="guide-home-links">'+routeLink('progress','Voir ma progression TSIC','inline-link')+routeLink('ais-progress','Voir ma progression AIS','inline-link')+'</div>';
-}
+function renderGuideHome(){renderPlayHome();}
 function renderTSICGuide(){
  const n=guideNext(),g=guideTotals();
  main.innerHTML=header('Préparer le concours TSIC','Option Infrastructures et réseaux · un parcours progressif, du socle technique à l’étude de cas.',routeLink('tsic-programme','Programme officiel détaillé','btn secondary'))+
