@@ -21,7 +21,9 @@
     ports: new Set(PORTS.map(p => p[0])),
     mistakes: new Set(QUESTIONS.map(q => q.id))
   };
-  const allowedTopics = new Set(['all','mistakes',...MODULES.map(m=>m.id)]);
+  const allowedTopics = new Set(['all','mistakes',...MODULES.map(m=>m.id),...SKILLS.map(k=>'skill:'+k.id)]);
+  const allowedModes = new Set(['quiz','adaptive','timed','written','writing','command','diagram','lesson']);
+  const allowedDetails = new Set([...MODULES.flatMap(m=>m.lessons.map(l=>l[0])),...COMMAND_LABS.map(x=>x.id),...DIAGRAM_LABS.map(x=>x.id),...WRITING_EXERCISES.map(x=>x.id),...WRITTEN_EXAMS.map(x=>x.id)]);
   function clean(input = {}) {
     const out = {};
     for (const k of keys) out[k] = Array.isArray(input?.[k])
@@ -30,13 +32,23 @@
     const history = new Map();
     for (const r of rows) {
       if (!r || !Number.isInteger(r.score) || !Number.isInteger(r.total) ||
-        r.total < 1 || r.total > 30 || r.score < 0 || r.score > r.total ||
+        r.total < 1 || r.total > 50 || r.score < 0 || r.score > r.total ||
         typeof r.date !== 'string' || !Number.isFinite(Date.parse(r.date)) ||
         !allowedTopics.has(r.topic)) continue;
       const date = new Date(r.date).toISOString();
       const id = typeof r.id === 'string' && r.id.length <= 160 && r.id.length
         ? r.id : 'legacy:' + date + ':' + r.score + ':' + r.total + ':' + r.topic;
-      history.set(id, {id, score:r.score, total:r.total, topic:r.topic, date});
+      const row={id, score:r.score, total:r.total, topic:r.topic, date};
+      // Optional fields are backwards compatible; no Firestore schema change needed.
+      if(allowedModes.has(r.mode))row.mode=r.mode;
+      if(allowedDetails.has(r.detail))row.detail=r.detail;
+      if(Number.isInteger(r.seconds)&&r.seconds>=0&&r.seconds<=10800)row.seconds=r.seconds;
+      if(Array.isArray(r.items)){
+        const valid=new Map();
+        for(const a of r.items)if(a&&allowed.mistakes.has(a.qid)&&typeof a.correct==='boolean')valid.set(a.qid,{qid:a.qid,correct:a.correct});
+        row.items=[...valid.values()].slice(0,Math.min(r.total,50));
+      }
+      history.set(id,row);
     }
     out.history = [...history.values()].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,100);
     return out;
@@ -333,7 +345,7 @@
     if(session?.pending.length && !confirm('Des progrès ne sont pas encore synchronisés. Ils restent en attente sur ce navigateur et seront renvoyés à ta prochaine connexion. Te déconnecter ?')) return;
     act(async()=>{await A.signOut(auth);deleteMode=false;mode='login';emailDraft='';feedback='Tu es déconnecté(e).';});
   }
-  window.NetSecAuth={render,save,resetProgress,isMember:member};
+  window.NetSecAuth={render,save,resetProgress,isMember:member,settingsScope:()=>member()?session.uid:'visitor'};
   window.addEventListener('online',()=>{if(session){session.offline=false;flush(session);status();}});
   window.addEventListener('offline',()=>{if(session){session.offline=true;status();}});
   status();
