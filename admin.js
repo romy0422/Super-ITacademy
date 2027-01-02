@@ -3,18 +3,14 @@
   // Google OAuth (Identity Toolkit scope only) and project IAM protect every request.
   // Never place service account keys, client secrets, passwords or member data in the site.
   const PROJECT='netsec-academie';
-  const PROJECT_NUMBER='585607965455';
   const SCOPE='https://www.googleapis.com/auth/identitytoolkit';
-  const CLIENT_KEY='super-itacademy-admin-oauth-client';
+  const OAUTH_CLIENT_ID='585607965455-sj4m2srutlbak41k6350u1ls4gmhe8ct.apps.googleusercontent.com';
   const CONSOLE='https://console.firebase.google.com/project/'+PROJECT+'/authentication/users';
-  const CLIENTS='https://console.cloud.google.com/auth/clients?project='+PROJECT;
   const API='https://identitytoolkit.googleapis.com/v1/projects/'+PROJECT+'/accounts:';
   const ROOT=()=>document.getElementById('main');
   const el=id=>document.getElementById(id);
   const esc=s=>window.NetSecBridge.escape(s??'');
   const authorized=()=>Boolean(window.NetSecAuth?.isAdmin()&&location.hash==='#admin');
-  const isClientId=s=>new RegExp('^'+PROJECT_NUMBER+'-[A-Za-z0-9_-]+\\.apps\\.googleusercontent\\.com$').test(s);
-  function clientId(){try{const id=localStorage.getItem(CLIENT_KEY)||'';return isClientId(id)?id:'';}catch{return '';}}
   let token='', expires=0, users=null, timer=null, generation=0, busy=false, notice='', error=false, search='', filter='all', lib=null, loadingLib=false, libraryError=false;
   const valid=()=>authorized()&&!!token&&Date.now()<expires;
   function clear(){
@@ -73,13 +69,13 @@
     finally{if(g===generation){busy=false;if(authorized())render();}}
   }
   function authenticate(){
-    if(!authorized()||busy||!window.google?.accounts?.oauth2||!clientId())return;
+    if(!authorized()||busy||!window.google?.accounts?.oauth2)return;
     const g=++generation;
     busy=true;notice='';error=false;render();
     const fail=()=>{if(g===generation&&authorized()){busy=false;notice='La connexion Google n’a pas abouti. Réessaie ou consulte Firebase.';error=true;render();}};
     try{
       const oauth=window.google.accounts.oauth2;
-      const client=oauth.initTokenClient({client_id:clientId(),scope:SCOPE,include_granted_scopes:false,
+      const client=oauth.initTokenClient({client_id:OAUTH_CLIENT_ID,scope:SCOPE,include_granted_scopes:false,
         callback:r=>{
           if(g!==generation||!authorized())return;
           if(r.error||!r.access_token||!oauth.hasGrantedAllScopes(r,SCOPE)){fail();return;}
@@ -125,20 +121,14 @@
     const flash=notice?'<p role="status" class="auth-message'+(error?' fail':'')+'">'+esc(notice)+'</p>':'';
     const head=B.header('Administration','Gestion des comptes Super ITacademy.',consoleLink);
     if(!valid()){
-      const id=clientId(),ready=!!window.google?.accounts?.oauth2;
-      ROOT().innerHTML=head+'<section class="card admin-connect"><div class="admin-lock-icon" aria-hidden="true">◇</div><h2>Accès administrateur</h2><p>Connecte ton compte Google propriétaire du projet pour consulter la liste réelle des inscrits. Cette connexion est distincte de ton compte d’apprentissage.</p>'+flash+
-        (id?'<div class="btn-row"><button id="admin-connect" class="btn" '+(!ready||busy?'disabled':'')+'>'+(busy?'Connexion en cours…':ready?'Connecter mon compte Google':libraryError?'Google indisponible':'Chargement…')+'</button><button id="admin-config-reset" class="btn secondary" '+(busy?'disabled':'')+'>Modifier la configuration</button></div>':
-        '<div class="admin-setup"><h3>Première configuration</h3><p class="muted">Crée un client OAuth de type Application Web dans le projet Firebase, avec l’origine autorisée <code>https://romy0422.github.io</code>. L’application OAuth doit rester en test, réservée à ton compte Google.</p><a class="btn secondary" href="'+CLIENTS+'" target="_blank" rel="noopener noreferrer">Configurer le client OAuth ↗</a><form id="admin-config" class="auth-form"><label>Identifiant client OAuth public<input type="text" id="admin-client-id" placeholder="'+PROJECT_NUMBER+'-…apps.googleusercontent.com" autocomplete="off" required></label><p class="muted small">Ne saisis jamais de secret client ni de mot de passe ici.</p><button class="btn" type="submit">Enregistrer l’identifiant</button></form></div>')+
-        '<div class="callout"><strong>Accès immédiat</strong>Tu peux consulter et gérer tous les inscrits directement dans la console Firebase, même avant d’activer cette connexion.</div></section>';
-      if(id){
-        el('admin-connect').onclick=authenticate;el('admin-config-reset').onclick=()=>{try{localStorage.removeItem(CLIENT_KEY);}catch{}clear();libraryError=false;render();};
-        if(!ready)prepareLibrary();
-      }else el('admin-config').onsubmit=e=>{
-        e.preventDefault();const id=el('admin-client-id').value.trim();
-        if(!isClientId(id)){notice='Utilise l’identifiant client OAuth du projet Super ITacademy, et non le secret client.';error=true;render();return;}
-        try{localStorage.setItem(CLIENT_KEY,id);}catch{notice='Ce navigateur ne permet pas d’enregistrer la configuration.';error=true;render();return;}
-        notice='Configuration enregistrée. Connecte ton compte Google.';error=false;libraryError=false;render();
-      };
+      const ready=!!window.google?.accounts?.oauth2;
+      ROOT().innerHTML=head+'<section class="card admin-connect"><div class="admin-lock-icon" aria-hidden="true">◇</div><h2>Accès administrateur</h2><p>Connecte ton compte Google propriétaire du projet pour consulter la liste réelle des inscrits.</p>'+flash+
+        '<div class="btn-row"><button id="admin-connect" class="btn" '+(!ready||busy?'disabled':'')+'>'+(busy?'Connexion en cours…':ready?'Connecter mon compte Google':libraryError?'Google indisponible':'Chargement…')+'</button>'+
+        (libraryError?'<button id="admin-retry-library" class="btn secondary">Réessayer</button>':'')+'</div>'+
+        '<div class="callout"><strong>Accès direct</strong>Tu peux aussi consulter et gérer tous les inscrits dans la console Firebase.</div></section>';
+      el('admin-connect').onclick=authenticate;
+      if(libraryError)el('admin-retry-library').onclick=()=>{libraryError=false;render();};
+      if(!ready)prepareLibrary();
       return;
     }
     const rows=users;
