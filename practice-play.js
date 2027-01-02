@@ -69,7 +69,7 @@ function renderPlayHome(){
  const d=playDailyStats(),days=playDays(),n=guideNext(),g=guideTotals();
  main.innerHTML='<div class="home-simple"><div class="play-welcome"><div><h1>Préparer le <span>concours TSIC</span></h1></div>'+compactStreak(days)+'</div>'+
  xpLevelCard(false,state,true)+
- '<section class="home-next"><div class="home-next-label">'+icon('arrow')+' Ta prochaine étape</div><h2>'+escapeHTML(n.title)+'</h2><p>'+escapeHTML(n.stage?n.stage.title+' · '+n.kind:n.kind)+'</p><div class="home-next-footer">'+routeLink(n.route,g.done||quizHistory().length?escapeHTML(n.cta)+' →':'Commencer mon parcours →')+routeLink('tsic','Voir mon parcours','inline-link')+'</div></section>'+
+ '<section class="home-next"><div class="home-next-label">'+icon('arrow')+' Ta prochaine étape</div><h2>'+escapeHTML(n.title)+'</h2><p>'+escapeHTML(n.stage?n.stage.title+' · '+n.kind:n.kind)+'</p><div class="home-next-footer">'+routeLink(n.route,g.done||quizHistory().length?escapeHTML(n.cta)+' →':'Commencer mon parcours →')+routeLink('plan',icon('calendar')+' Mon planning','btn secondary')+routeLink('tsic','Voir mon parcours','inline-link')+'</div></section>'+
  homeQuickRevisions(d,false)+
  '<div class="play-section-head"><h2>Réviser les bases</h2></div><div class="home-bases">'+PLAY_FOUNDATIONS.map(f=>'<a class="quick home-base '+f.key+'" href="#tsic-bases?theme='+f.key+'"><span class="home-base-icon">'+icon(f.icon)+'</span><div><strong>'+escapeHTML(f.key==='network'?'Réseau':'Cybersécurité')+'</strong><small>'+escapeHTML(f.desc)+'</small></div><span class="guide-arrow" aria-hidden="true">→</span></a>').join('')+'</div>'+
  '</div>';
