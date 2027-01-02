@@ -1,8 +1,8 @@
 'use strict';
 const $=s=>document.querySelector(s), main=$('#main');
-const KEY='netsec-academie-v1';
-const defaults=()=>({lessons:[],ports:[],history:[],mistakes:[],dark:false});
-let state=defaults();try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved&&typeof saved==='object')state.dark=Boolean(saved.dark);}catch{}
+const KEY='netsec-academie-v1',THEME_KEY='super-itacademy-theme-v2';
+const defaults=()=>({lessons:[],ports:[],history:[],mistakes:[],dark:true});
+let state=defaults();try{state.dark=localStorage.getItem(THEME_KEY)!=='light';}catch{}
 for(const k of ['lessons','ports','history','mistakes'])if(!Array.isArray(state[k]))state[k]=[];
 function save(){
  if(window.NetSecAuth?.isMember()) window.NetSecAuth.save(state);
@@ -33,7 +33,7 @@ function updateSide(){
  $('#side-progress').style.width=pct(g.done,g.total)+'%';
  $('#side-progress-label').textContent=g.done+' / '+g.total+' cours essentiels TSIC';
  document.body.classList.toggle('dark',!!state.dark);
- $('#theme').textContent=state.dark?'☀ Mode clair':'☾ Mode sombre';
+ $('#theme').textContent=state.dark?'☀ Mode clair':'☾ Mode futuriste';
 }
 function renderNav(r){
  const selected=r.startsWith('lesson/')||r.startsWith('tsic-theme/')?'tsic':r;
@@ -120,7 +120,7 @@ function render(){
  switch(view){case'home':renderHome();break;case'flash-training':renderFlashTraining(params);break;case'ais':renderAIS();break;case'ais-flash':renderAISFlash(params);break;case'ais-mission':renderAISMission();break;case'ais-quiz':renderQuiz(params,true);break;case'ais-qrc':renderWriting(false,'qrc');break;case'ais-cases':renderWriting(false,'case');break;case'ais-diagnostics':renderWriting(false,'diagnostic');break;case'ais-jury':renderWriting(false,'jury');break;case'ais-exam':renderExam(true);break;case'ais-architecture':renderAISArchitecture();break;case'ais-dhcp':renderAISDhcp();break;case'ais-haproxy':renderAISHaproxy();break;case'ais-progress':renderAISProgress();break;case'module':renderModule(id);break;case'lesson':renderLesson(id);break;case'reference':renderReference();break;case'flash':renderFlash();break;case'quiz':renderQuiz(params);break;case'calc':renderCalc();break;case'cases':renderCases();break;case'plan':renderPlan();break;case'exam':renderExam();break;case'commands':renderCommands();break;case'diagnostics':renderDiagnostics();break;case'writing':renderWriting();break;case'qrc':renderWriting(true);break;case'tsic':renderTSICGuide();break;case'tsic-theme':renderTSICTheme(id);break;case'tsic-programme':renderTSIC();break;case'annals':renderAnnals();break;case'progress':renderProgress();break;case'account':if(window.NetSecAuth)window.NetSecAuth.render();else main.innerHTML=header('Mon compte','Chargement du service de connexion…');break;default:renderHome()}
  window.scrollTo(0,0);
 }
-$('#theme').onclick=()=>{state.dark=!state.dark;try{const g=loadGuest();g.dark=state.dark;localStorage.setItem(KEY,JSON.stringify(g))}catch{} updateSide()};$('#menu').onclick=()=>{const open=!$('#sidebar').classList.contains('open');$('#sidebar').classList.toggle('open',open);$('#overlay').classList.toggle('open',open);$('#menu').setAttribute('aria-expanded',String(open))};$('#overlay').onclick=closeMenu;document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});document.querySelectorAll('[data-route]').forEach(b=>b.onclick=()=>go(b.dataset.route));window.addEventListener('hashchange',()=>{render();main.focus({preventScroll:true})});
+$('#theme').onclick=()=>{state.dark=!state.dark;try{localStorage.setItem(THEME_KEY,state.dark?'dark':'light')}catch{} updateSide()};$('#menu').onclick=()=>{const open=!$('#sidebar').classList.contains('open');$('#sidebar').classList.toggle('open',open);$('#overlay').classList.toggle('open',open);$('#menu').setAttribute('aria-expanded',String(open))};$('#overlay').onclick=closeMenu;document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});document.querySelectorAll('[data-route]').forEach(b=>b.onclick=()=>go(b.dataset.route));window.addEventListener('hashchange',()=>{render();main.focus({preventScroll:true})});
 window.NetSecBridge={getState:()=>state,getGuest:loadGuest,apply:applyCloudState,resetSession:()=>{quiz=null;flashDeck=[];flashIdx=0;flashBack=false;resetFlashTraining();resetAISPlay();resetTrainingSession();},go,render,updateSide,escape:escapeHTML,header};
 render();
 

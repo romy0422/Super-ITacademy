@@ -67,7 +67,7 @@ function playFoundationCard(f){
 }
 function renderPlayHome(){
  const d=playDailyStats(), days=playDays(),g=guideTotals(),n=guideNext(),achievements=playAchievements(),earned=achievements.filter(a=>a.earned).length;
- main.innerHTML='<div class="play-welcome"><div><h1>On s’entraîne ?</h1><p>Un peu de réseau, un peu de cyber, à ton rythme.</p></div><div class="play-streak" title="Jours d’activité TSIC consécutifs"><span aria-hidden="true">🔥</span><div><strong>'+days.streak+'</strong><small>jour'+(days.streak===1?'':'s')+' de suite</small></div></div></div>'+
+ main.innerHTML='<div class="play-welcome"><div><h1>À toi de <span>jouer.</span></h1><p>Un peu de réseau, un peu de cyber, à ton rythme.</p></div><div class="play-streak" title="Jours d’activité TSIC consécutifs"><span aria-hidden="true">🔥</span><div><strong>'+days.streak+'</strong><small>jour'+(days.streak===1?'':'s')+' de suite</small></div></div></div>'+
  xpLevelCard(false)+
  '<div class="play-section-head"><h2>Les bases pour commencer</h2></div><div class="play-foundations">'+PLAY_FOUNDATIONS.map(playFoundationCard).join('')+'</div>'+
  '<section class="play-daily"><div class="play-daily-mark" aria-hidden="true">✦</div><div class="play-daily-copy"><span class="play-daily-label">DÉFI DU JOUR</span><h2>'+(d.challenge?'Défi terminé : '+d.challenge.score+'/'+d.challenge.total+' !':'6 questions, 2 domaines')+'</h2><p>3 questions réseau + 3 questions cyber. Une nouvelle série chaque jour.</p><div class="play-daily-meta"><span>≈ 3 min</span><span>Correction immédiate</span></div></div><div class="play-daily-action">'+routeLink(playQuizRoute(PLAY_DAILY),d.challenge?'Rejouer le défi →':'Faire le défi →','btn')+'</div></section>'+
