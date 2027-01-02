@@ -87,7 +87,9 @@
   }
   let A, F, auth, db, current = null, session = null, boot = 'loading';
   let mode = 'login', feedback = '', failed = false, busy = false, emailDraft = '';
-  let lastIdentity = null, epoch = 0, deleteMode = false;
+  let lastIdentity = null, epoch = 0, deleteMode = false, adminIdentity = false;
+  const ADMIN_UID_DIGEST = '71e0849b91ddacca95b33f14c594688143a61b22b90258a4e9e1fb72c9747dbf';
+  const isAdmin = () => member() && adminIdentity;
   const onAccount = () => !member() || location.hash.slice(1).split('?')[0] === 'account';
   const keyOf = uid => 'netsec-pending-v1:' + uid;
   const cacheOf = uid => 'netsec-cache-v1:' + uid;
@@ -257,15 +259,22 @@
     const identity=u?.uid||null;
     const changed=identity!==lastIdentity;
     if(changed) {
+      adminIdentity=false; window.NetSecAdmin?.clear();
       detach(); B.resetSession(); B.apply({},false);
       lastIdentity=identity; deleteMode=false;
     }
     current=u; boot='ready';
     if(u?.emailVerified) {
-      try {await A.getIdToken(u, true);} catch {}
+      let admin=false;
+      try {
+        await A.getIdToken(u,true);
+        const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(u.uid));
+        admin=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')===ADMIN_UID_DIGEST;
+      } catch {}
       if(step!==epoch) return;
+      adminIdentity=admin;
       activate(u);
-    } else {detach(); B.resetSession(); B.apply({},false); B.render();}
+    } else {adminIdentity=false;window.NetSecAdmin?.clear();detach(); B.resetSession(); B.apply({},false); B.render();}
     status();
     if(onAccount()) render();
   }
@@ -320,6 +329,7 @@
       const [label,cls]=statusInfo(), g=clean(B.getGuest()), hasGuest=[...keys,'history'].some(k=>g[k].length>0);
       root.innerHTML=title+'<div class="auth-grid"><section class="card auth-card"><h2>Ton espace personnel</h2><p class="account-email">'+esc(current.email||'')+'</p><p class="account-status"><span class="status-dot '+cls+'" id="sync-dot"></span><strong id="account-sync">'+esc(label)+'</strong></p><p class="auth-note">Adresse e-mail vérifiée. Ta progression est privée et associée à ce compte.</p><div class="auth-actions"><a class="btn" href="#home">Accéder aux parcours →</a><a class="btn secondary" href="#progress">Voir ma progression</a><button class="btn secondary" id="retry-sync" '+(session.error?'':'hidden')+'>Réessayer la synchronisation</button>'+
         (hasGuest?'<button class="btn secondary" id="import-guest">Importer les progrès de ce navigateur</button><p class="auth-note">Ajoute tes progrès effectués sans compte sans écraser ton historique.</p>':'')+
+        (isAdmin()?'<a class="btn secondary" href="#admin">Administration · Inscrits</a>':'')+
         '<button class="btn secondary" id="reset-password">Modifier mon mot de passe par e-mail</button><button class="btn secondary" id="logout">Se déconnecter</button><button class="btn ghost account-danger" id="delete-account">'+(deleteMode?'Annuler':'Supprimer mon compte')+'</button></div>'+
         (deleteMode?'<form class="auth-form" id="delete-form"><p class="auth-message fail">Cette action efface ton compte et sa progression dans Firebase. Elle est définitive.</p>'+passInput('delete-password','Confirme ton mot de passe')+'<button class="btn secondary account-danger" type="submit">Supprimer définitivement</button></form>':'')+
         showMessage()+legal+'</section>'+benefits+'</div>';
@@ -352,7 +362,7 @@
     if(session?.pending.length && !confirm('Des progrès ne sont pas encore synchronisés. Ils restent en attente sur ce navigateur et seront renvoyés à ta prochaine connexion. Te déconnecter ?')) return;
     act(async()=>{await A.signOut(auth);deleteMode=false;mode='login';emailDraft='';feedback='Tu es déconnecté(e).';});
   }
-  window.NetSecAuth={render,save,resetProgress,isMember:member,settingsScope:()=>member()?session.uid:'visitor'};
+  window.NetSecAuth={render,save,resetProgress,isMember:member,isAdmin,adminUid:()=>isAdmin()?current.uid:null,settingsScope:()=>member()?session.uid:'visitor'};
   window.addEventListener('online',()=>{if(session){session.offline=false;flush(session);status();}});
   window.addEventListener('offline',()=>{if(session){session.offline=true;status();}});
   status();

@@ -1,0 +1,27 @@
+.admin-connect{max-width:760px;padding:clamp(20px,4vw,36px)}
+.admin-connect h2{margin-bottom:10px}
+.admin-connect>p{color:var(--muted);max-width:65ch}
+.admin-lock-icon{display:grid;place-items:center;width:60px;height:60px;border:1px solid var(--primary);background:var(--tint);color:var(--primary);font-size:38px;border-radius:16px;margin-bottom:16px}
+.admin-connect .btn-row{margin:18px 0}
+.admin-setup{border:1px solid var(--line);border-radius:14px;padding:18px;margin:20px 0}
+.admin-setup h3{margin:0 0 8px}
+.admin-setup p{margin:10px 0}
+.admin-setup .auth-form{margin-top:16px}
+.admin-setup code{overflow-wrap:anywhere}
+.admin-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.admin-kpi{margin:0;padding:20px;display:grid;gap:8px}
+.admin-kpi small{color:var(--muted);font-weight:600}
+.admin-kpi strong{font-size:clamp(1.6rem,4vw,2.4rem);color:var(--text);line-height:1}
+.admin-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.admin-filters{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin:18px 0}
+.admin-filters label{display:grid;gap:6px;min-width:140px;font-size:.86rem;color:var(--muted)}
+.admin-filters label:first-child{flex:1}
+.admin-filters input,.admin-filters select{width:100%;min-height:42px}
+.admin-table{min-width:670px}
+.admin-table td:first-child{overflow-wrap:anywhere;max-width:240px}
+.admin-table td small{display:block;color:var(--muted)}
+.admin-count{margin:10px 0}
+.admin-status{display:inline-block;padding:5px 9px;border-radius:999px;border:1px solid currentColor;font-size:.8rem;font-weight:600;white-space:nowrap}
+.admin-status.verified{color:var(--green)}.admin-status.pending{color:var(--amber)}.admin-status.blocked{color:var(--danger)}
+.admin-action{font-size:.82rem;padding:8px 10px}
+@media(max-width:600px){.admin-kpis{grid-template-columns:1fr 1fr;gap:8px}.admin-kpi{padding:14px}.admin-kpi:first-child{grid-column:span 2}.admin-heading .btn-row{width:100%}.admin-connect .btn{white-space:normal}}
