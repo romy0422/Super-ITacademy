@@ -1,0 +1,93 @@
+/* Super ITacademy · responsive interaction feedback.
+   Transforms never alter the layout or delay navigation. */
+body :is(.btn,.icon-button,.account-link,.theme-button,.option,.question-jump,.auth-tabs button,.password-wrap button,.nav-link,.nav-group summary,.guide-stage,.guide-method,.guide-lesson-row,.lesson-row,.module-card,.quick,.path-card,.play-activity,.play-exam,.play-foundation,.exam-choice,.tsic-domain){
+  transition:transform 170ms ease,background-color 170ms ease,border-color 170ms ease,box-shadow 190ms ease,color 170ms ease,filter 170ms ease;
+}
+body :is(.nav-link,.nav-group summary,.guide-stage,.guide-method,.guide-lesson-row,.lesson-row,.module-card,.quick,.play-activity,.play-exam) :is(.glyph,.guide-arrow,.guide-step-number,.guide-lesson-check,.module-icon,.play-activity-icon,.play-exam-icon){
+  transition:transform 190ms ease,box-shadow 190ms ease,color 170ms ease;
+}
+
+/* Real mouse / trackpad hover. Touch receives the press effect below. */
+@media(hover:hover) and (pointer:fine){
+  .sidebar .nav-link:hover,.sidebar .nav-group summary:hover{
+    background:#ffffff13;
+    box-shadow:inset 3px 0 #72dbea,0 0 14px #5be3f014;
+    transform:translateX(3px);
+    color:#f1fbff;
+  }
+  body.dark .sidebar .nav-link:hover,body.dark .sidebar .nav-group summary:hover{
+    background:linear-gradient(90deg,#1d4760,#192c45);
+    color:#a5f4ff;
+    box-shadow:inset 3px 0 #78eaff,0 0 15px #56e1f822;
+  }
+  .sidebar .nav-link:hover .glyph{transform:translateX(2px) scale(1.09)}
+  .sidebar .nav-group summary:hover>span{filter:drop-shadow(0 0 4px #a4efff)}
+  body :is(.guide-stage,.guide-method,.guide-lesson-row,.lesson-row,.module-card,.quick,.path-card,.play-activity,.play-exam,.play-foundation,.exam-choice,.tsic-domain):hover{
+    transform:translateY(-3px);
+    border-color:var(--primary);
+    box-shadow:0 7px 21px color-mix(in srgb,var(--primary) 17%,transparent);
+  }
+  body.dark :is(.guide-stage,.guide-method,.guide-lesson-row,.lesson-row,.module-card,.quick,.path-card,.play-activity,.play-exam,.play-foundation,.exam-choice,.tsic-domain):hover{
+    transform:translateY(-3px);
+    border-color:#6eddf5;
+    box-shadow:0 8px 26px #47c9ef33;
+  }
+  body.dark .play-foundation.cyber:hover{border-color:#c5aaff;box-shadow:0 8px 26px #ab82fb3b}
+  body.dark .play-foundation.infra:hover{border-color:#7fe8cc;box-shadow:0 8px 26px #6cdec434}
+  :is(.guide-stage,.guide-method,.guide-lesson-row,.lesson-row,.play-activity,.play-exam):hover .guide-arrow{transform:translateX(4px)}
+  :is(.guide-stage,.module-card,.quick,.play-activity,.play-exam,.play-foundation):hover :is(.guide-step-number,.module-icon,.play-activity-icon,.play-exam-icon,.play-foundation-icon){transform:translateY(-1px) scale(1.045);box-shadow:0 0 17px color-mix(in srgb,var(--primary) 19%,transparent)}
+  .play-foundation-icon{transition:transform 190ms ease,box-shadow 190ms ease}
+  body :is(.btn,.account-link,.icon-button,.theme-button,.auth-tabs button,.password-wrap button,.question-jump,.option):not(:disabled):hover{transform:translateY(-1px)}
+  body.dark :is(.btn,.account-link,.icon-button,.theme-button,.auth-tabs button,.password-wrap button,.question-jump,.option):not(:disabled):hover{box-shadow:0 0 16px #63dff53b}
+}
+
+/* Visible keyboard focus, with the original high-contrast outline preserved. */
+body :is(.nav-link,.nav-group summary,.guide-stage,.guide-method,.guide-lesson-row,.module-card,.quick,.play-activity,.play-exam,.btn):focus-visible{
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 24%,transparent);
+}
+body .play-foundation:focus-within{border-color:var(--primary)}
+
+/* Immediate press response on mouse, keyboard and touch. */
+body :is(.btn,.icon-button,.account-link,.theme-button,.option,.question-jump,.auth-tabs button,.password-wrap button,.nav-link,.nav-group summary,.guide-stage,.guide-method,.guide-lesson-row,.lesson-row,.module-card,.quick,.path-card,.play-activity,.play-exam):not(:disabled):not([aria-disabled="true"]):active{
+  transform:scale(.975);
+  filter:brightness(1.08);
+  transition-duration:80ms;
+}
+body.dark :is(.btn,.icon-button,.account-link,.theme-button,.option,.question-jump,.auth-tabs button,.password-wrap button,.nav-link,.nav-group summary,.guide-stage,.guide-method,.guide-lesson-row,.lesson-row,.module-card,.quick,.path-card,.play-activity,.play-exam):not(:disabled):not([aria-disabled="true"]):active{
+  transform:scale(.975);
+  box-shadow:0 0 18px #65eaff55;
+}
+
+/* Transient clipped wave. This overlay is decorative and never captures input. */
+.it-click-wave{
+  position:fixed;
+  z-index:101;
+  pointer-events:none;
+  overflow:hidden;
+  isolation:isolate;
+}
+.it-click-wave>span{
+  position:absolute;
+  left:var(--wave-x);
+  top:var(--wave-y);
+  width:var(--wave-size);
+  height:var(--wave-size);
+  border-radius:50%;
+  background:radial-gradient(circle,#54b9e91c 0%,#54b9e94d 65%,#54b9e980 90%,#54b9e910 100%);
+  transform:translate(-50%,-50%) scale(0);
+  opacity:.75;
+  animation:it-click-ripple 420ms ease-out forwards;
+}
+body.dark .it-click-wave>span{
+  background:radial-gradient(circle,#a6f7ff13 0%,#77e4f43b 65%,#9af2ff8a 91%,#9af2ff10 100%);
+}
+@keyframes it-click-ripple{
+  0%{transform:translate(-50%,-50%) scale(0);opacity:.85}
+  100%{transform:translate(-50%,-50%) scale(1);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+  body :is(.btn,.icon-button,.account-link,.theme-button,.option,.question-jump,.auth-tabs button,.password-wrap button,.nav-link,.nav-group summary,.guide-stage,.guide-method,.guide-lesson-row,.lesson-row,.module-card,.quick,.path-card,.play-activity,.play-exam,.play-foundation,.exam-choice,.tsic-domain),
+  body.dark :is(.btn,.icon-button,.account-link,.theme-button,.option,.question-jump,.auth-tabs button,.password-wrap button,.nav-link,.nav-group summary,.guide-stage,.guide-method,.guide-lesson-row,.lesson-row,.module-card,.quick,.path-card,.play-activity,.play-exam,.play-foundation,.exam-choice,.tsic-domain){transform:none!important;transition:none!important}
+  body :is(.nav-link,.nav-group summary,.guide-stage,.guide-method,.guide-lesson-row,.lesson-row,.module-card,.quick,.play-activity,.play-exam,.play-foundation) :is(.glyph,.guide-arrow,.guide-step-number,.guide-lesson-check,.module-icon,.play-activity-icon,.play-exam-icon,.play-foundation-icon){transform:none!important;transition:none!important}
+  .it-click-wave{display:none!important}
+}
