@@ -11,12 +11,6 @@ function renderTSICTrainingHub(){
  ['qrc','Réponses courtes (QRC)','Formule puis compare ta réponse au corrigé','pen'],
  ['writing','Mises en situation','Analyse un scénario et propose tes solutions','case']
  ])+
- hubLinks('Révisions rapides',[
- [playQuizRoute(PLAY_DAILY),'Défi du jour','6 questions réseau et cybersécurité','quiz'],
- ['flash-training?theme=mix','Cartes express','Mémorise en quelques minutes','cards'],
- ['quiz?topic=mistakes&mode=adaptive','Revoir mes erreurs',state.mistakes.filter(x=>!x.startsWith('ais-q-')).length+' question(s) à revoir','progress'],
- ['flash','Cartes mémoire des ports','Associe les ports et les services','ports']
- ])+
  hubLinks('Se préparer au concours',[
  ['quiz?topic='+TSIC_DIAGNOSTIC_TOPIC+'&count=20&mode=exam&start=1','Test de niveau','Repère tes points forts et les thèmes à revoir','quiz'],
  ['exam','Concours blancs','Entraînement en conditions d’épreuve','exam'],
@@ -52,12 +46,6 @@ function renderAISTrainingHub(){
  ['ais-cases','Mises en situation','Analyse et résolution de scénarios','case'],
  ['ais-diagnostics','Diagnostics','Recherche les causes d’un incident','network']
  ])+
- hubLinks('Révisions rapides',[
- [aisPlayQuizRoute(AIS_PLAY_DAILY),'Défi AIS du jour','6 questions sur les trois groupes de compétences','quiz'],
- ['ais-mission','Mission pratique du jour','Cas ou diagnostic à résoudre','case'],
- ['ais-flash?theme=mix','Cartes express AIS','Mémorisation active','cards'],
- ['ais-quiz?topic=ais-mistakes&mode=adaptive','Revoir mes erreurs',state.mistakes.filter(x=>x.startsWith('ais-q-')).length+' question(s) à revoir','progress']
- ])+
  hubLinks('Préparation au titre',[
  ['ais-exam','Examens blancs','Sujets complets avec autoévaluation','exam'],
  ['ais-jury','Préparation au jury','Entraîne-toi à justifier tes choix techniques','profile']
@@ -80,6 +68,18 @@ function compactStreak(days,ais=false){
 }
 function compactDaily(d,ais=false){
  return '<section class="play-daily home-daily '+(ais?'ais-daily':'')+'"><div class="play-daily-mark" aria-hidden="true">✦</div><div class="play-daily-copy"><h2>Défi du jour'+(ais?' AIS':'')+'</h2><p>'+(d.challenge?'Terminé : '+d.challenge.score+'/'+d.challenge.total:'6 questions · ≈ '+(ais?'4':'3')+' min')+'</p></div><div class="play-daily-action">'+routeLink(ais?aisPlayQuizRoute(AIS_PLAY_DAILY):playQuizRoute(PLAY_DAILY),d.challenge?'Rejouer →':'Jouer →','btn')+'</div></section>';
+}
+function homeQuickRevisions(d,ais=false){
+ const errors=state.mistakes.filter(x=>x.startsWith('ais-q-')===ais).length;
+ const links=ais?[
+  ['ais-flash?theme=mix','Cartes express','Mémoriser','cards'],
+  ['ais-quiz?topic=ais-mistakes&mode=adaptive','Revoir mes erreurs',errors+' à revoir','progress']
+ ]:[
+  ['flash-training?theme=mix','Cartes express','Mémoriser','cards'],
+  ['quiz?topic=mistakes&mode=adaptive','Revoir mes erreurs',errors+' à revoir','progress'],
+  ['flash','Cartes mémoire des ports','Ports et services','ports']
+ ];
+ return '<section class="home-quick-revisions"><div class="play-section-head"><h2>Révisions rapides</h2></div>'+compactDaily(d,ais)+'<div class="home-quick-grid '+(ais?'home-quick-ais':'')+'">'+links.map(([r,title,desc,glyph])=>'<a class="quick home-quick-link" href="#'+r+'"><span class="home-base-icon">'+icon(glyph)+'</span><span class="home-quick-copy"><strong>'+escapeHTML(title)+'</strong><small>'+escapeHTML(desc)+'</small></span><span class="guide-arrow" aria-hidden="true">→</span></a>').join('')+'</div></section>';
 }
 function playBadgesCard(ais=false){
  const achievements=ais?aisPlayAchievements():playAchievements(),earned=achievements.filter(a=>a.earned).length;

@@ -69,8 +69,9 @@ function renderAISPlayHome(){
  main.innerHTML='<div class="home-simple"><div class="play-welcome"><div><h1>Parcours <span>AIS</span></h1></div>'+compactStreak(days,true)+'</div>'+
  xpLevelCard(true,state,true)+
  '<section class="home-next"><div class="home-next-label">'+icon('case')+' Mission pratique du jour'+(d.missionDone?' · Réalisée':'')+'</div><h2>'+escapeHTML(d.mission.title)+'</h2><p>Analyse le scénario et compare ta réponse au corrigé.</p><div class="home-next-footer">'+routeLink('ais-mission',d.missionDone?'Revoir la mission →':'Résoudre la mission →')+routeLink('ais-training','Tous les exercices','inline-link')+'</div></section>'+
+ homeQuickRevisions(d,true)+
  '<div class="play-section-head"><h2>Choisis ta mission</h2></div><div class="home-bases home-ais-bases">'+AIS_PLAY_GROUPS.map(g=>'<a class="quick home-base '+g.style+'" href="#'+aisPlayQuizRoute(g.topic)+'"><span class="home-base-icon">'+icon(g.icon)+'</span><div><strong>'+escapeHTML(g.short)+'</strong><small>Mini-QCM · 5 questions</small></div><span class="guide-arrow" aria-hidden="true">→</span></a>').join('')+'</div>'+
- compactDaily(d,true)+'</div>';
+ '</div>';
 }
 
 // Les cartes utilisent des questions autonomes, sans dépendance à un choix de QCM.
