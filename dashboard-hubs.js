@@ -67,7 +67,7 @@ function compactStreak(days,ais=false){
  return '<div class="play-streak" title="Jours d’activité '+(ais?'AIS':'TSIC')+' consécutifs"><span aria-hidden="true">🔥</span><div><strong>'+days.streak+'</strong><small>jour'+(days.streak===1?'':'s')+' de suite</small></div></div>';
 }
 function compactDaily(d,ais=false){
- return '<section class="play-daily home-daily '+(ais?'ais-daily':'')+'"><div class="play-daily-mark" aria-hidden="true">✦</div><div class="play-daily-copy"><h2>Défi du jour'+(ais?' AIS':'')+'</h2><p>'+(d.challenge?'Terminé : '+d.challenge.score+'/'+d.challenge.total:'6 questions · ≈ '+(ais?'4':'3')+' min')+'</p></div><div class="play-daily-action">'+routeLink(ais?aisPlayQuizRoute(AIS_PLAY_DAILY):playQuizRoute(PLAY_DAILY),d.challenge?'Rejouer →':'Jouer →','btn')+'</div></section>';
+ return '<section class="play-daily home-daily '+(ais?'ais-daily':'')+'"><div class="play-daily-mark" aria-hidden="true">✦</div><div class="play-daily-copy"><h2>Défi du jour'+(ais?' AIS':'')+'</h2><p>'+(d.challenge?'Terminé : '+d.challenge.score+'/'+d.challenge.total:'6 questions ciblées · ≈ '+(ais?'4':'3')+' min')+'</p></div><div class="play-daily-action">'+routeLink(ais?aisPlayQuizRoute(AIS_PLAY_DAILY):playQuizRoute(PLAY_DAILY),d.challenge?'Rejouer →':'Jouer →','btn')+'</div></section>';
 }
 function homeQuickRevisions(d,ais=false){
  const errors=state.mistakes.filter(x=>x.startsWith('ais-q-')===ais).length;

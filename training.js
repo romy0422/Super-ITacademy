@@ -19,10 +19,12 @@ const note20=(score,total)=>total?Math.round(score/total*200)/10:0;
 const noteFmt=(score,total)=>note20(score,total).toLocaleString('fr-FR',{maximumFractionDigits:1})+'/20';
 const resultClass=n=>n>=80?'correct-text':n>=55?'':'wrong-text';
 function addActivity(mode,topic,score,total,extra={},commit=true){
+ const ais=isAISTopic(topic),before=xpLevel(state,ais),masteredBefore=quizModes.includes(mode)?rewardMasteryIds(state,ais):null;
  const row={id:newId(),score,total,topic,date:new Date().toISOString(),mode,...extra};
  // Never mutate the array shared with the last cloud snapshot.
  state.history=xpHistory([row,...state.history]);
  if(commit)save();
+ rewardActivity(before,masteredBefore,ais);
  return row;
 }
 function analytics(s=state,ais=false){
@@ -163,7 +165,7 @@ function renderQuizQuestion(){
  '<div class="quiz-footer">'+(!learn&&quiz.index>0?'<button class="btn secondary" id="quiz-prev">← Précédente</button>':'<small>'+(learn?'Sélectionne ta réponse':'Tu peux passer une question')+'</small>')+
  '<button class="btn" id="quiz-next" '+(learn&&!has?'disabled':'')+'>'+(quiz.index===quiz.items.length-1?'Terminer':'Question suivante →')+'</button></div>'+
  (!learn?'<div class="question-grid" aria-label="Navigation dans le QCM">'+quiz.items.map((q,i)=>'<button type="button" class="question-jump '+(quiz.answers[i]!==undefined?'answered ':'')+(i===quiz.index?'active':'')+'" data-jump="'+i+'" aria-label="Question '+(i+1)+(quiz.answers[i]!==undefined?' répondue':' non répondue')+'">'+(i+1)+'</button>').join('')+'</div><button class="btn secondary" id="quiz-submit">Rendre mon QCM</button>':'')+'</div></div>';
- document.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{if(!quiz.finished){quiz.answers[quiz.index]=item.options[Number(b.dataset.choice)];renderQuizQuestion()}});
+ document.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{if(!quiz.finished){quiz.answers[quiz.index]=item.options[Number(b.dataset.choice)];renderQuizQuestion();if(learn&&quiz.answers[quiz.index]===item.answer)document.querySelector('.answer-feedback')?.classList.add('reward-answer-pop')}});
  $('#exit-quiz').onclick=()=>{if(confirm('Quitter ce QCM ? Les réponses en cours ne seront pas enregistrées.')){const back=quiz.ais?'ais':'home';clearInterval(quizTimer);quiz=null;if(play)go(back);else renderQuiz(new URLSearchParams())}};
  if($('#quiz-prev'))$('#quiz-prev').onclick=()=>{quiz.index--;renderQuizQuestion()};
  document.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{quiz.index=Number(b.dataset.jump);renderQuizQuestion()});
@@ -177,7 +179,7 @@ function finishQuiz(expired=false){
  for(const a of items){state.mistakes=state.mistakes.filter(x=>x!==a.qid);if(!a.correct)state.mistakes.push(a.qid)}
  quiz.xpBefore=xpLevel(state,quiz.ais);
  quiz.resultId=addActivity(quiz.mode==='adaptive'?'adaptive':quiz.mode==='timed'?'timed':'quiz',quiz.category,score,items.length,{items,seconds:Math.min(10800,Math.floor((Date.now()-quiz.start)/1000))}).id;
- if(activeRoute()===(quiz.ais?'ais-quiz':'quiz')){renderResults();window.scrollTo(0,0)}
+ if(activeRoute()===(quiz.ais?'ais-quiz':'quiz')){renderResults();if(score/items.length>=.75)document.querySelector('.result-score')?.classList.add('reward-score-pop');window.scrollTo(0,0)}
 }
 function renderResults(){
  if(!quiz?.finished)return;
@@ -198,8 +200,9 @@ function renderResults(){
 function progressSkillCards(ais=false){
  const bank=ais?AIS_QUESTIONS:QUESTIONS;
  const {skills,qstats}=analytics(state,ais), known=Object.values(skills).filter(x=>x.total), due=bank.filter(q=>state.mistakes.includes(q.id)||(qstats.has(q.id)&&dueInfo(qstats.get(q.id)).due)).length;
- const rows=Object.values(skills).map(k=>'<div class="skill-line"><div><strong>'+escapeHTML(k.name)+'</strong><small class="'+(k.accuracy===null?'muted':resultClass(k.accuracy))+'">'+(k.accuracy===null?'Non évalué':k.accuracy+'%')+'</small></div>'+ (k.accuracy===null?'<div class="track untested"><span style="width:0"></span></div>':track(k.right,k.total))+'<div class="skill-meta"><small>'+k.unique.size+' questions différentes · '+k.wrong+' erreur(s) à revoir</small><a class="inline-link" href="#'+(ais?'ais-quiz':'quiz')+'?topic='+(ais?k.id:'skill:'+k.id)+'&mode=adaptive">Réviser →</a></div></div>').join('');
- return '<details class="card skill-fold"><summary class="skill-fold-summary"><div class="skill-fold-heading"><h2>Compétences évaluées</h2><span class="badge">'+known.length+'/'+(ais?AIS_THEMES.length:SKILLS.length)+'</span></div><span class="btn secondary skill-fold-action"><span class="skill-fold-show">Afficher les compétences</span><span class="skill-fold-hide">Masquer les compétences</span><span class="skill-fold-chevron" aria-hidden="true">⌄</span></span></summary><div class="skill-fold-content"><p class="muted small">Les scores reflètent exclusivement les réponses détaillées enregistrées depuis cette mise à jour. Un domaine sans réponse n’est pas noté.</p><div class="skill-stack">'+rows+'</div></div></details><div class="card"><h2>Révision espacée</h2><p>'+due+' question(s) à revoir maintenant. Les réussites reviennent après 1, 3, 7 puis 14 jours, les erreurs sont prioritaires.</p><a class="btn" href="#'+(ais?'ais-quiz':'quiz')+'?mode=adaptive">Démarrer une série adaptée →</a></div>';
+ const mastery=rewardMasteryIds(state,ais,{skills,qstats});
+ const rows=Object.values(skills).map(k=>'<div class="skill-line"><div><strong>'+escapeHTML(k.name)+(mastery.has(k.id)?'<span class="reward-mastery">✦ Maîtrise QCM</span>':'')+'</strong><small class="'+(k.accuracy===null?'muted':resultClass(k.accuracy))+'">'+(k.accuracy===null?'Non évalué':k.accuracy+'%')+'</small></div>'+ (k.accuracy===null?'<div class="track untested"><span style="width:0"></span></div>':track(k.right,k.total))+'<div class="skill-meta"><small>'+k.unique.size+' questions différentes · '+k.wrong+' erreur(s) à revoir</small><a class="inline-link" href="#'+(ais?'ais-quiz':'quiz')+'?topic='+(ais?k.id:'skill:'+k.id)+'&mode=adaptive">Réviser →</a></div></div>').join('');
+ return '<details class="card skill-fold"><summary class="skill-fold-summary"><div class="skill-fold-heading"><h2>Compétences évaluées</h2><span class="badge">'+known.length+'/'+(ais?AIS_THEMES.length:SKILLS.length)+'</span></div><span class="btn secondary skill-fold-action"><span class="skill-fold-show">Afficher les compétences</span><span class="skill-fold-hide">Masquer les compétences</span><span class="skill-fold-chevron" aria-hidden="true">⌄</span></span></summary><div class="skill-fold-content"><p class="muted small">Les scores reflètent les réponses détaillées de ton historique. Le badge Maîtrise QCM indique au moins 12 questions différentes (ou toutes si le thème en comporte moins), toutes réussies lors de leur dernière tentative. Il est recalculé selon l’historique disponible, sans constituer une certification.</p><div class="skill-stack">'+rows+'</div></div></details><div class="card"><h2>Révision espacée</h2><p>'+due+' question(s) à revoir maintenant. Les réussites reviennent après 1, 3, 7 puis 14 jours, les erreurs sont prioritaires.</p><a class="btn" href="#'+(ais?'ais-quiz':'quiz')+'?mode=adaptive">Démarrer une série adaptée →</a></div>';
 }
 function progressAnalytics(){
  const rows=countedQuizHistory();

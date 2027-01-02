@@ -21,7 +21,7 @@ function aisPlayBalanced(pool,themes,count,seed=null){
  return order(out);
 }
 function aisDailyQuestions(date=dayKey()){
- const a=AIS_PLAY_GROUPS.flatMap(g=>aisPlayBalanced(aisPlayPool(g),g.themes,2,date+'|ais|'+g.id));
+ const a=AIS_PLAY_GROUPS.flatMap(g=>{const pool=aisPlayPool(g),seed=date+'|ais|'+g.id;return rewardDailyPick(pool,2,state,date,seed,()=>aisPlayBalanced(pool,g.themes,2,seed));});
  return a.sort((x,y)=>playHash(date+'|ais-mix|'+x.id)-playHash(date+'|ais-mix|'+y.id));
 }
 function aisPlayQuestionPool(topic){
@@ -31,7 +31,7 @@ function aisPlayQuestionPool(topic){
 function aisPlaySelect(topic,pool,count){
  if(topic===AIS_PLAY_DAILY)return shuffle(pool).slice(0,Math.min(6,count));
  const group=AIS_PLAY_GROUPS.find(g=>g.topic===topic);
- return group?aisPlayBalanced(pool,group.themes,count):shuffle(pool).slice(0,count);
+ return group?rewardMiniPick(pool,count,()=>aisPlayBalanced(pool,group.themes,count)):shuffle(pool).slice(0,count);
 }
 // Une mission de diagnostic différente selon la date, sans exposer de projet individuel.
 function aisDailyMission(date=dayKey()){

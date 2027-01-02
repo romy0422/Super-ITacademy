@@ -1,0 +1,21 @@
+/* Feedback follows the existing day/night theme and respects reduced motion. */
+.xp-level-main .xp-rank-line{display:flex;align-items:baseline;gap:3px 6px;flex-wrap:wrap;line-height:1.35}
+.xp-rank-name{font-weight:650;color:var(--primary)}
+.xp-rank-xp{color:var(--muted);white-space:nowrap}
+.xp-level-compact .xp-level-main{flex:0 1 45%;min-width:0}
+.xp-level-compact .xp-level-main .xp-rank-line{font-size:11px;max-width:180px}
+.xp-compact-progress{min-width:90px}
+.reward-mastery{display:inline-flex;align-items:center;color:var(--green);font-size:11px;font-weight:650;margin-left:6px;white-space:normal}
+.reward-toast{position:fixed;right:18px;bottom:22px;z-index:3000;max-width:min(420px,calc(100vw - 32px));display:flex;gap:14px;align-items:center;padding:15px 19px;border:1px solid var(--primary);border-radius:16px;background:var(--surface);color:var(--text);box-shadow:0 10px 38px #09142733;pointer-events:none;animation:reward-reveal .55s cubic-bezier(.15,.8,.25,1) both;}
+.reward-toast strong{font-size:17px;color:var(--primary);display:block;line-height:1.35}
+.reward-toast p{font-size:13px;margin:4px 0 0;color:var(--muted);line-height:1.45}
+.reward-toast-mark{flex:none;display:grid;place-items:center;width:47px;height:47px;font-size:30px;border-radius:12px;background:var(--tint);color:var(--primary);animation:reward-emblem .7s ease-out both}
+body.dark .reward-toast{background:#152a42;box-shadow:0 0 25px #63dafa36,0 12px 40px #0007}
+.reward-answer-pop{animation:reward-answer .55s ease-out both}
+.reward-score-pop{animation:reward-score .7s cubic-bezier(.15,.85,.25,1) both}
+@keyframes reward-reveal{from{opacity:0;transform:translateY(20px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes reward-emblem{0%{transform:scale(.6) rotate(-20deg)}60%{transform:scale(1.15) rotate(6deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes reward-answer{0%{transform:translateY(5px);opacity:.5}55%{transform:translateY(-1px);box-shadow:0 0 20px #51c7a32b}100%{opacity:1;transform:translateY(0)}}
+@keyframes reward-score{0%{transform:scale(.82);opacity:.65}55%{transform:scale(1.07);text-shadow:0 0 20px #57d5ef66}100%{transform:scale(1);opacity:1}}
+@media(max-width:480px){.xp-level-compact .xp-level-main .xp-rank-line{font-size:10px}.reward-toast{right:12px;bottom:16px;max-width:calc(100vw - 24px);padding:12px}.reward-toast strong{font-size:15px}.reward-toast p{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.reward-toast,.reward-toast-mark,.reward-answer-pop,.reward-score-pop{animation:none!important;transform:none!important}}

@@ -21,7 +21,7 @@ function playBalanced(pool,lessonIds,count,seed=null){
  return order(out);
 }
 function playDailyQuestions(date=dayKey()){
- const a=PLAY_FOUNDATIONS.flatMap(f=>playBalanced(playFoundationPool(f),f.lessons,3,date+'|'+f.key));
+ const a=PLAY_FOUNDATIONS.flatMap(f=>{const pool=playFoundationPool(f),seed=date+'|'+f.key;return rewardDailyPick(pool,3,state,date,seed,()=>playBalanced(pool,f.lessons,3,seed));});
  return a.sort((x,y)=>playHash(date+'|mix|'+x.id)-playHash(date+'|mix|'+y.id));
 }
 function playQuestionPool(topic){
@@ -30,7 +30,7 @@ function playQuestionPool(topic){
 }
 function playSelect(topic,pool,count){
  if(topic===PLAY_DAILY)return shuffle(pool).slice(0,Math.min(6,count));
- const f=PLAY_FOUNDATIONS.find(f=>f.topic===topic);return f?playBalanced(pool,f.lessons,count):shuffle(pool).slice(0,count);
+ const f=PLAY_FOUNDATIONS.find(f=>f.topic===topic);return f?rewardMiniPick(pool,count,()=>playBalanced(pool,f.lessons,count)):shuffle(pool).slice(0,count);
 }
 function playDailyStats(st=state,date=dayKey()){
  const today=st.history.filter(r=>!isAISTopic(r.topic)&&dayKey(new Date(r.date))===date);
