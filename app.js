@@ -30,7 +30,9 @@ const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floo
 const nav=[['tsic-training','Entraînement TSIC','quiz'],['tsic-resources','Cours et outils TSIC','book'],['tsic-bases','Bases TSIC','network'],['ais-training','Entraînement AIS','quiz'],['ais-resources','Cours et ressources AIS','book'],['home','Accueil TSIC','home'],['flash-training','Cartes express','cards'],['tsic','Mon parcours TSIC','network'],['plan','Mon planning TSIC','calendar'],['progress','Ma progression TSIC','progress'],['quiz','QCM','quiz'],['qrc','Réponses courtes (QRC)','pen'],['writing','Mises en situation','case'],['exam','Concours blancs','exam'],['annals','Annales officielles','book'],['tsic-programme','Programme officiel TSIC','book'],['module/nomenclature','Approfondissements TSIC','book'],['module/network','Cours réseaux','network'],['module/ports','Cours ports et protocoles','ports'],['module/system','Cours systèmes','server'],['module/security','Cours cybersécurité','shield'],['reference','Fiche des ports','ports'],['flash','Cartes mémoire','cards'],['calc','Calculateur IP','calc'],['commands','Atelier commandes','terminal'],['diagnostics','Diagnostics réseau','network'],['cases','Tous les cas corrigés','case'],...AIS_NAV,['account','Mon compte','profile']];
 function updateSide(){
  document.body.classList.toggle('dark',!!state.dark);
- $('#theme').textContent=state.dark?'☀ Mode clair':'☾ Mode futuriste';
+ const theme=$('#theme');theme.textContent=state.dark?'☀ Mode jour':'☾ Mode nuit';
+ theme.setAttribute('aria-label',state.dark?'Activer le mode jour':'Activer le mode nuit');
+ document.querySelector('meta[name="theme-color"]')?.setAttribute('content',state.dark?'#081223':'#e2eaf0');
 }
 function renderNav(r){
  const practice=['flash-training','quiz','qrc','writing','exam','annals','flash','commands','diagnostics','cases'];
