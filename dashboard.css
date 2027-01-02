@@ -107,3 +107,22 @@ body.dark .home-base.infra .home-base-icon{background:#214743;color:#b5fbe9;bord
  .home-base strong{font-size:12px}
  .home-daily .btn{font-size:11px}
 }
+
+/* The competency report is collapsed until explicitly opened. */
+.skill-fold-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;list-style:none;cursor:pointer}
+.skill-fold-summary::-webkit-details-marker{display:none}
+.skill-fold-summary::marker{content:""}
+.skill-fold-heading{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.skill-fold-heading h2{margin:0;font-size:21px}
+.skill-fold-action{min-height:37px;padding:8px 11px;font-size:12px;white-space:normal;text-align:center}
+.skill-fold-chevron{font-size:17px;line-height:1;transition:transform 180ms ease}
+.skill-fold .skill-fold-hide{display:none}
+.skill-fold[open] .skill-fold-show{display:none}
+.skill-fold[open] .skill-fold-hide{display:inline}
+.skill-fold[open] .skill-fold-chevron{transform:rotate(180deg)}
+.skill-fold-content{margin-top:16px;padding-top:13px;border-top:1px solid var(--line)}
+.skill-fold-content>.skill-stack{margin-top:13px}
+@media(hover:hover) and (pointer:fine){.skill-fold-summary:hover .skill-fold-action{border-color:var(--primary);box-shadow:0 0 12px color-mix(in srgb,var(--primary) 25%,transparent)}}
+.skill-fold-summary:active .skill-fold-action{transform:scale(.975)}
+@media(max-width:480px){.skill-fold-summary{gap:9px}.skill-fold-heading h2{font-size:19px}.skill-fold-action{width:100%;min-height:39px}}
+@media(prefers-reduced-motion:reduce){.skill-fold-chevron,.skill-fold-action{transition:none!important;transform:none!important}}

@@ -1,7 +1,7 @@
 'use strict';
 // Delegated decorative feedback: no changes to navigation, answers or stored progress.
 (()=>{
-  const targets='button, a[href].btn, a[href].account-link, a[href].nav-link, .nav-group summary, a[href].guide-stage, a[href].guide-method, a[href].guide-lesson-row, a[href].lesson-row, a[href].module-card, a[href].quick, a[href].path-card, a[href].play-activity, a[href].play-exam';
+  const targets='button, a[href].btn, a[href].account-link, a[href].nav-link, .nav-group summary, .skill-fold-summary, a[href].guide-stage, a[href].guide-method, a[href].guide-lesson-row, a[href].lesson-row, a[href].module-card, a[href].quick, a[href].path-card, a[href].play-activity, a[href].play-exam';
   const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)');
   let activeWave=null;
   document.addEventListener('click',event=>{
