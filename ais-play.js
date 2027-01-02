@@ -65,36 +65,12 @@ function aisPlayAchievements(st=state){
  ];
 }
 function renderAISPlayHome(){
- const d=aisPlayStats(),days=playDays(state,dayKey(),true),badges=aisPlayAchievements(),earned=badges.filter(b=>b.earned).length;
- const quick=[
- ['ais-qrc','QRC','Rédige une réponse courte corrigée.','pen'],
- ['ais-cases','Mises en situation','Diagnostique, propose et valide.','case'],
- ['ais-diagnostics','Diagnostics','Recherche les causes d’un incident.','network'],
- ['ais-jury','Préparation au jury','Entraîne-toi à justifier tes choix.','profile'],
- ['ais-exam','Examens blancs','Travaille un sujet complet.','exam'],
- ['ais-progress','Mes résultats AIS','Moyennes, historique et compétences.','progress']
- ];
- const courseLinks=[
- ['ais-architecture','Architecture d’entraînement','Plan d’adressage, VLAN, serveurs et services','server'],
- ['ais-dhcp','Relais et basculement DHCP','Cours, schémas et exercices','network'],
- ['ais-haproxy','HAProxy et reverse proxy','Cours, configuration et tests','network'],
- ['ais-quiz','Banque complète de QCM',AIS_QUESTIONS.length+' questions avec choix du thème et du niveau','quiz']
- ];
- main.innerHTML='<div class="play-welcome"><div><h1>Parcours <span>AIS</span></h1><p>Administrateur d’infrastructures sécurisées · Relève une mission à la fois.</p></div><div class="play-streak" title="Jours d’activité AIS consécutifs"><span aria-hidden="true">🔥</span><div><strong>'+days.streak+'</strong><small>jour'+(days.streak===1?'':'s')+' de suite</small></div></div></div>'+
- xpLevelCard(true)+
- '<div class="ais-score-strip"><span>Moyenne QCM AIS <strong>'+averageFmt(state,true)+'</strong></span>'+routeLink('ais-progress','Mes résultats →','inline-link')+'</div>'+
- '<section class="play-daily ais-daily"><div class="play-daily-mark" aria-hidden="true">✦</div><div class="play-daily-copy"><span class="play-daily-label">DÉFI AIS DU JOUR</span><h2>'+(d.challenge?'Défi terminé : '+d.challenge.score+'/'+d.challenge.total+' !':'6 questions, 3 compétences')+'</h2><p>2 systèmes + 2 réseau/haute disponibilité + 2 sécurité/continuité. Une série différente chaque jour.</p><div class="play-daily-meta"><span>≈ 4 min</span><span>Correction immédiate</span></div></div><div class="play-daily-action">'+routeLink(aisPlayQuizRoute(AIS_PLAY_DAILY),d.challenge?'Rejouer le défi →':'Faire le défi →','btn')+'</div></section>'+
- '<section class="card ais-practical-mission"><div class="play-activity-icon review">'+icon('case')+'</div><div><div class="ais-practical-label">MISSION PRATIQUE DU JOUR'+(d.missionDone?' · ✓ Réalisée':'')+'</div><h2>'+escapeHTML(d.mission.title)+'</h2><p>Analyse le scénario, propose une intervention et compare ta réponse au corrigé.</p></div><div class="ais-practical-action">'+routeLink('ais-mission',d.missionDone?'Revoir la mission →':'Résoudre la mission →')+'</div></section>'+
- '<div class="play-section-head"><h2>Choisis ta mission</h2></div><div class="play-foundations ais-play-groups">'+AIS_PLAY_GROUPS.map(g=>{
-  const score=aisGroupScore(g),goal=5;
-  return '<article class="play-foundation '+g.style+'"><div class="play-foundation-icon">'+icon(g.icon)+'</div><h2>'+escapeHTML(g.label)+'</h2><p>'+escapeHTML(g.desc)+'</p><div class="play-foundation-progress"><span>'+Math.min(score,goal)+'/'+goal+' réussites pour le badge</span>'+track(Math.min(score,goal),goal)+'</div><div class="play-foundation-actions ais-one-action">'+routeLink(aisPlayQuizRoute(g.topic),'Mini-QCM · 5 questions','btn play-mini')+'</div></article>';
- }).join('')+'</div>'+
- '<div class="play-activity-grid"><a class="play-activity" href="#ais-flash?theme=mix"><div class="play-activity-icon flash">'+icon('cards')+'</div><div><h3>Cartes express AIS</h3><p>RPO, DHCP, DFS, CARP, HAProxy et bien plus.</p><small>6 cartes · sans note QCM</small></div><span class="guide-arrow" aria-hidden="true">→</span></a><a class="play-activity" href="#ais-quiz?topic=ais-mistakes&mode=adaptive"><div class="play-activity-icon review">'+icon('quiz')+'</div><div><h3>Revoir mes erreurs AIS</h3><p>Consolide les notions à retravailler.</p><small>'+state.mistakes.filter(x=>x.startsWith('ais-q-')).length+' question(s) à revoir</small></div><span class="guide-arrow" aria-hidden="true">→</span></a></div>'+
- '<div class="play-section-head"><h2>Préparer le titre professionnel</h2></div><div class="guide-quick-grid">'+quick.map(([r,t,p,i])=>'<a class="quick" href="#'+r+'">'+icon(i)+'<strong>'+escapeHTML(t)+'</strong><small>'+escapeHTML(p)+'</small></a>').join('')+'</div>'+
- '<section class="card play-badges"><div class="quiz-head"><h2>Mes réussites AIS</h2><strong>'+earned+'/'+badges.length+'</strong></div><div class="play-badge-grid ais-badge-grid">'+badges.map(b=>'<div class="play-badge '+(b.earned?'earned':'locked')+'"><div class="play-badge-icon" aria-hidden="true">'+icon(b.icon)+'</div><strong>'+escapeHTML(b.label)+'</strong><small>'+escapeHTML(b.desc)+'</small><span class="play-badge-state">'+(b.earned?'✓ Obtenu':'À débloquer')+'</span></div>').join('')+'</div>'+routeLink('ais-progress','Voir mes résultats AIS','inline-link')+'</section>'+
- '<div class="play-section-head"><h2>Cours et ressources techniques</h2></div><div class="guide-quick-grid">'+courseLinks.map(([r,t,p,i])=>'<a class="quick" href="#'+r+'">'+icon(i)+'<strong>'+escapeHTML(t)+'</strong><small>'+escapeHTML(p)+'</small></a>').join('')+'</div>'+
- '<details class="card ais-all-competencies"><summary>Toutes les compétences AIS ('+AIS_THEMES.length+')</summary><div class="training-grid">'+AIS_THEMES.map(k=>'<article class="card exam-choice"><h2>'+escapeHTML(k.name)+'</h2><p>'+AIS_QUESTIONS.filter(q=>q.module===k.id).length+' QCM</p><div class="btn-row">'+routeLink('ais-quiz?topic='+k.id+'&count=10&mode=learn','Tester','btn')+routeLink('ais-qrc?theme='+k.id,'QRC','btn secondary')+'</div></article>').join('')+'</div></details>'+
- '<div class="play-home-links">'+routeLink('home','← Accueil de Super ITacademy','inline-link')+'</div>';
+ const d=aisPlayStats(),days=playDays(state,dayKey(),true);
+ main.innerHTML='<div class="home-simple"><div class="play-welcome"><div><h1>Parcours <span>AIS</span></h1></div>'+compactStreak(days,true)+'</div>'+
+ xpLevelCard(true,state,true)+
+ '<section class="home-next"><div class="home-next-label">'+icon('case')+' Mission pratique du jour'+(d.missionDone?' · Réalisée':'')+'</div><h2>'+escapeHTML(d.mission.title)+'</h2><p>Analyse le scénario et compare ta réponse au corrigé.</p><div class="home-next-footer">'+routeLink('ais-mission',d.missionDone?'Revoir la mission →':'Résoudre la mission →')+routeLink('ais-training','Tous les exercices','inline-link')+'</div></section>'+
+ '<div class="play-section-head"><h2>Choisis ta mission</h2></div><div class="home-bases home-ais-bases">'+AIS_PLAY_GROUPS.map(g=>'<a class="quick home-base '+g.style+'" href="#'+aisPlayQuizRoute(g.topic)+'"><span class="home-base-icon">'+icon(g.icon)+'</span><div><strong>'+escapeHTML(g.short)+'</strong><small>Mini-QCM · 5 questions</small></div><span class="guide-arrow" aria-hidden="true">→</span></a>').join('')+'</div>'+
+ compactDaily(d,true)+'</div>';
 }
 
 // Les cartes utilisent des questions autonomes, sans dépendance à un choix de QCM.
