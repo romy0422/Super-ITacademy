@@ -89,7 +89,7 @@ const EXPRESS_CARDS=[
  ['network','VLAN','Quel est le rôle d’un VLAN ?','Créer un domaine de diffusion de couche 2 distinct.','Un routage et un filtrage sont requis pour contrôler les échanges entre VLAN.'],
  ['network','Routage','Quel est le rôle d’une passerelle par défaut ?','Permettre au poste de joindre les réseaux distants.','Elle doit normalement être joignable sur le réseau local.'],
  ['network','TTL','À quoi sert le TTL IPv4 ?','À limiter le nombre de sauts d’un paquet pour éviter les boucles indéfinies.','Chaque routeur le décrémente.'],
- ['cyber','CIA','Que signifient les trois piliers de la sécurité CIA ?','Confidentialité, intégrité, disponibilité.','Qui peut lire ? Les données sont-elles intactes ? Le service est-il disponible ?'],
+ ['cyber','CIA / DIC','Que signifient CIA et DIC en cybersécurité ?','CIA : Confidentiality, Integrity, Availability (anglais). DIC : Disponibilité, Intégrité, Confidentialité (français).','Même triade : D = service accessible (panne), I = donnée intacte (falsification), C = accès réservé aux personnes autorisées (fuite).'],
  ['cyber','Authentification','Distingue authentification et autorisation.','Authentification : vérifier une identité. Autorisation : déterminer les actions permises.','Prouver qui tu es ne donne pas tous les droits.'],
  ['cyber','MFA','Pourquoi utiliser une authentification multifacteur ?','Pour exiger des preuves de catégories différentes, rendant le vol d’un mot de passe seul insuffisant.','Par exemple secret connu et dispositif détenu.'],
  ['cyber','Risque','Distingue menace et vulnérabilité.','Une menace peut causer un dommage ; une vulnérabilité est une faiblesse susceptible d’être exploitée.','Le risque dépend du contexte, de la probabilité et de l’impact.'],
